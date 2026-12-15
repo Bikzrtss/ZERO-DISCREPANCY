@@ -1,0 +1,411 @@
+[
+  {
+    "id": "T01_Normal_Stabil",
+    "input": {
+      "n_t": 30,
+      "x_t": 3,
+      "p0": 0.1,
+      "p1": 0.25,
+      "h": 4.0,
+      "s_prev": 0.0,
+      "q_t": 0.98,
+      "cov_t": 1.0,
+      "lag_t": 4.0,
+      "sentinel": false
+    },
+    "expected": {
+      "valid_input": true,
+      "error": null,
+      "p_t": 0.1,
+      "wilson_95": [
+        0.0346,
+        0.256211
+      ],
+      "L_t": -2.17381,
+      "S_t": 0.0,
+      "G_t": true,
+      "gate_flags": {
+        "n_ok": true,
+        "q_ok": true,
+        "cov_ok": true,
+        "lag_ok": true,
+        "vol_anomaly": false
+      },
+      "stat_signal": false,
+      "sentinel": false,
+      "signal_track": "TIDAK_ADA_SINYAL",
+      "quality_track": "MUTU_MEMADAI",
+      "alert_triggered": false,
+      "reset_next_s": false
+    }
+  },
+  {
+    "id": "T02_Paradoks_6_per_60",
+    "input": {
+      "n_t": 60,
+      "x_t": 6,
+      "p0": 0.1,
+      "p1": 0.25,
+      "h": 4.0,
+      "s_prev": 2.0,
+      "q_t": 0.98,
+      "cov_t": 1.0,
+      "lag_t": 4.0,
+      "sentinel": false
+    },
+    "expected": {
+      "valid_input": true,
+      "error": null,
+      "p_t": 0.1,
+      "wilson_95": [
+        0.046643,
+        0.201495
+      ],
+      "L_t": -4.34762,
+      "S_t": 0.0,
+      "G_t": true,
+      "gate_flags": {
+        "n_ok": true,
+        "q_ok": true,
+        "cov_ok": true,
+        "lag_ok": true,
+        "vol_anomaly": false
+      },
+      "stat_signal": false,
+      "sentinel": false,
+      "signal_track": "TIDAK_ADA_SINYAL",
+      "quality_track": "MUTU_MEMADAI",
+      "alert_triggered": false,
+      "reset_next_s": false
+    }
+  },
+  {
+    "id": "T03_Paradoks_6_per_30_Pekan1",
+    "input": {
+      "n_t": 30,
+      "x_t": 6,
+      "p0": 0.1,
+      "p1": 0.25,
+      "h": 4.0,
+      "s_prev": 2.0,
+      "q_t": 0.98,
+      "cov_t": 1.0,
+      "lag_t": 4.0,
+      "sentinel": false
+    },
+    "expected": {
+      "valid_input": true,
+      "error": null,
+      "p_t": 0.2,
+      "wilson_95": [
+        0.095051,
+        0.373057
+      ],
+      "L_t": 1.122027,
+      "S_t": 3.122027,
+      "G_t": true,
+      "gate_flags": {
+        "n_ok": true,
+        "q_ok": true,
+        "cov_ok": true,
+        "lag_ok": true,
+        "vol_anomaly": false
+      },
+      "stat_signal": false,
+      "sentinel": false,
+      "signal_track": "TIDAK_ADA_SINYAL",
+      "quality_track": "MUTU_MEMADAI",
+      "alert_triggered": false,
+      "reset_next_s": false
+    }
+  },
+  {
+    "id": "T04_Paradoks_6_per_30_Pekan2_Alert",
+    "input": {
+      "n_t": 30,
+      "x_t": 6,
+      "p0": 0.1,
+      "p1": 0.25,
+      "h": 4.0,
+      "s_prev": 3.122027,
+      "q_t": 0.98,
+      "cov_t": 1.0,
+      "lag_t": 4.0,
+      "sentinel": false
+    },
+    "expected": {
+      "valid_input": true,
+      "error": null,
+      "p_t": 0.2,
+      "wilson_95": [
+        0.095051,
+        0.373057
+      ],
+      "L_t": 1.122027,
+      "S_t": 4.244054,
+      "G_t": true,
+      "gate_flags": {
+        "n_ok": true,
+        "q_ok": true,
+        "cov_ok": true,
+        "lag_ok": true,
+        "vol_anomaly": false
+      },
+      "stat_signal": true,
+      "sentinel": false,
+      "signal_track": "REVIEW_PRIORITAS",
+      "quality_track": "MUTU_MEMADAI",
+      "alert_triggered": true,
+      "reset_next_s": true
+    }
+  },
+  {
+    "id": "T05_N_Nol_Tidak_Jadi_0_Persen",
+    "input": {
+      "n_t": 0,
+      "x_t": 0,
+      "p0": 0.1,
+      "p1": 0.25,
+      "h": 4.0,
+      "s_prev": 2.5,
+      "q_t": 0.0,
+      "cov_t": 0.0,
+      "lag_t": 36.0,
+      "sentinel": false
+    },
+    "expected": {
+      "valid_input": true,
+      "error": null,
+      "p_t": null,
+      "wilson_95": null,
+      "L_t": 0.0,
+      "S_t": 2.5,
+      "G_t": false,
+      "gate_flags": {
+        "n_ok": false,
+        "q_ok": false,
+        "cov_ok": false,
+        "lag_ok": false,
+        "vol_anomaly": false
+      },
+      "stat_signal": false,
+      "sentinel": false,
+      "signal_track": "BUKTI_TERBATAS",
+      "quality_track": "DATA_REVIEW",
+      "alert_triggered": false,
+      "reset_next_s": false
+    }
+  },
+  {
+    "id": "T06_Sentinel_Saat_Blackout_Paralel",
+    "input": {
+      "n_t": 0,
+      "x_t": 0,
+      "p0": 0.1,
+      "p1": 0.25,
+      "h": 4.0,
+      "s_prev": 0.0,
+      "q_t": 0.0,
+      "cov_t": 0.0,
+      "lag_t": 48.0,
+      "sentinel": true
+    },
+    "expected": {
+      "valid_input": true,
+      "error": null,
+      "p_t": null,
+      "wilson_95": null,
+      "L_t": 0.0,
+      "S_t": 0.0,
+      "G_t": false,
+      "gate_flags": {
+        "n_ok": false,
+        "q_ok": false,
+        "cov_ok": false,
+        "lag_ok": false,
+        "vol_anomaly": false
+      },
+      "stat_signal": false,
+      "sentinel": true,
+      "signal_track": "REVIEW_PRIORITAS",
+      "quality_track": "DATA_REVIEW",
+      "alert_triggered": true,
+      "reset_next_s": false
+    }
+  },
+  {
+    "id": "T07_Exact_Threshold_Boundary",
+    "input": {
+      "n_t": 30,
+      "x_t": 6,
+      "p0": 0.1,
+      "p1": 0.25,
+      "h": 3.122027,
+      "s_prev": 2.0,
+      "q_t": 0.9,
+      "cov_t": 0.95,
+      "lag_t": 24.0,
+      "sentinel": false
+    },
+    "expected": {
+      "valid_input": true,
+      "error": null,
+      "p_t": 0.2,
+      "wilson_95": [
+        0.095051,
+        0.373057
+      ],
+      "L_t": 1.122027,
+      "S_t": 3.122027,
+      "G_t": true,
+      "gate_flags": {
+        "n_ok": true,
+        "q_ok": true,
+        "cov_ok": true,
+        "lag_ok": true,
+        "vol_anomaly": false
+      },
+      "stat_signal": true,
+      "sentinel": false,
+      "signal_track": "REVIEW_PRIORITAS",
+      "quality_track": "MUTU_MEMADAI",
+      "alert_triggered": true,
+      "reset_next_s": true
+    }
+  },
+  {
+    "id": "T08_Vol_Drop_MNAR_Warning",
+    "input": {
+      "n_t": 25,
+      "x_t": 7,
+      "p0": 0.1,
+      "p1": 0.25,
+      "h": 4.0,
+      "s_prev": 1.5,
+      "q_t": 0.95,
+      "cov_t": 1.0,
+      "lag_t": 6.0,
+      "sentinel": false,
+      "vol_ratio": 0.52
+    },
+    "expected": {
+      "valid_input": true,
+      "error": null,
+      "p_t": 0.28,
+      "wilson_95": [
+        0.142839,
+        0.475766
+      ],
+      "L_t": 3.132247,
+      "S_t": 4.632247,
+      "G_t": true,
+      "gate_flags": {
+        "n_ok": true,
+        "q_ok": true,
+        "cov_ok": true,
+        "lag_ok": true,
+        "vol_anomaly": true
+      },
+      "stat_signal": true,
+      "sentinel": false,
+      "signal_track": "REVIEW_PRIORITAS",
+      "quality_track": "DATA_REVIEW",
+      "alert_triggered": true,
+      "reset_next_s": true
+    }
+  },
+  {
+    "id": "T09_Guard_X_Greater_Than_N",
+    "input": {
+      "n_t": 10,
+      "x_t": 12,
+      "p0": 0.1,
+      "p1": 0.25,
+      "h": 4.0,
+      "s_prev": 1.0,
+      "q_t": 1.0,
+      "cov_t": 1.0,
+      "lag_t": 2.0,
+      "sentinel": false
+    },
+    "expected": {
+      "valid_input": false,
+      "error": "INVALID_OBSERVATION_BOUNDS",
+      "p_t": null,
+      "L_t": 0.0,
+      "S_t": 1.0,
+      "G_t": false,
+      "signal_track": "DATA_TIDAK_SAH",
+      "quality_track": "DATA_REVIEW",
+      "alert_triggered": false,
+      "reset_next_s": false
+    }
+  },
+  {
+    "id": "T10_Guard_P1_LE_P0",
+    "input": {
+      "n_t": 30,
+      "x_t": 5,
+      "p0": 0.25,
+      "p1": 0.2,
+      "h": 4.0,
+      "s_prev": 1.0,
+      "q_t": 1.0,
+      "cov_t": 1.0,
+      "lag_t": 2.0,
+      "sentinel": false
+    },
+    "expected": {
+      "valid_input": false,
+      "error": "INVALID_PARAM_DOMAIN",
+      "p_t": null,
+      "L_t": 0.0,
+      "S_t": 1.0,
+      "G_t": false,
+      "signal_track": "KONFIGURASI_TIDAK_SAH",
+      "quality_track": "DATA_REVIEW",
+      "alert_triggered": false,
+      "reset_next_s": false
+    }
+  },
+  {
+    "id": "T12_Endemic_High_Baseline_70_to_85",
+    "input": {
+      "n_t": 30,
+      "x_t": 26,
+      "p0": 0.7,
+      "p1": 0.85,
+      "h": 4.0,
+      "s_prev": 2.5,
+      "q_t": 0.96,
+      "cov_t": 0.98,
+      "lag_t": 8.0,
+      "sentinel": false
+    },
+    "expected": {
+      "valid_input": true,
+      "error": null,
+      "p_t": 0.866667,
+      "wilson_95": [
+        0.703187,
+        0.946903
+      ],
+      "L_t": 2.275468,
+      "S_t": 4.775468,
+      "G_t": true,
+      "gate_flags": {
+        "n_ok": true,
+        "q_ok": true,
+        "cov_ok": true,
+        "lag_ok": true,
+        "vol_anomaly": false
+      },
+      "stat_signal": true,
+      "sentinel": false,
+      "signal_track": "REVIEW_PRIORITAS",
+      "quality_track": "MUTU_MEMADAI",
+      "alert_triggered": true,
+      "reset_next_s": true
+    }
+  }
+]

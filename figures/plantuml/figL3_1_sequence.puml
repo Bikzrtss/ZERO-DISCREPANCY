@@ -1,0 +1,31 @@
+@startuml SirkuitResistansi_Sequence_Parallel
+!theme plain
+title Diagram Sekuens UML 2.5 — Penanganan Sinyal Klaster & Gangguan Kiriman Secara Paralel
+
+participant "LIS / SIMRS\n(Read-Only)" as LIS
+participant "Quality Gate &\nDeduplikasi" as QG
+participant "Radar CUSUM +\nConfidence Gate" as ENG
+participant "Closed-Loop\nRouter & Audit" as CL
+actor "ATLM &\nTI RS" as ATLM
+actor "Mikrobiolog,\nPPI & PPRA" as PPI
+
+LIS -> QG : Batch AST terverifikasi (episode_id_pseudo, versi v1)
+QG -> QG : Deduplikasi 14 hari + cek versi breakpoint CLSI/EUCAST
+QG -> ENG : Kirim (n_t, x_t, q_t, cov_t=0.50, lag_t=30j, sentinel)
+
+par Jalur I: Sinyal Epidemiologis & Non-Masking Sentinel Bypass
+  ENG -> CL : Trigger REVIEW_PRIORITAS (S_t >= h ATAU sentinel=TRUE)
+  CL -> PPI : Notifikasi Tiket #ALT (status=NEW, SLA ack <= 2 jam)
+  alt Primer tidak merespons <= 0,75 jam (Pra-SLA Proaktif)
+    CL -> PPI : Eskalasi ke Petugas Cadangan + Overlay OVERDUE jika > 2 jam
+  end
+  PPI -> CL : Konfirmasi (ACKNOWLEDGED) -> Investigasi (INVESTIGATING)
+  PPI -> CL : Tutup dengan alasan wajib (RESOLVED / DISMISSED_WITH_REASON)
+else Jalur II: Antrean Perbaikan Mutu Data Paralel
+  ENG -> CL : Trigger DATA_REVIEW (cov_t < 0,95 & lag_t > 24 jam)
+  CL -> ATLM : Buka Tiket #DQ (status=DATA_REVIEW, paralel)
+  ATLM -> LIS : Audit batch tertunda / hilang & koreksi feed
+  LIS -> QG : Kirim ulang batch / versi koreksi (v2)
+  QG -> CL : Tautkan versi v2 ke tiket terdahulu (TIDAK menutup #ALT otomatis)
+end
+@enduml

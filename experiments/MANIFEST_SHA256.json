@@ -1,0 +1,18 @@
+{
+  "simulasi_sirkuit.py": {
+    "bytes": 48075,
+    "sha256": "881f22b1b30b7a2a480dfa2e096bb3a76ae691561aaa385746fbdf94c9d72f01"
+  },
+  "results.json": {
+    "bytes": 95106,
+    "sha256": "b9201ff53e2a527d800cd01b934187602869543e0ff884acc5545fc0c81b4508"
+  },
+  "parity_vectors.json": {
+    "bytes": 8904,
+    "sha256": "db891678e39a29d56eba4cea77b6050abeeb0d789844fd00348255d79010284b"
+  },
+  "benchmark_summary.csv": {
+    "bytes": 3816,
+    "sha256": "4130283452ef41a665c6ed6ee0d5690b54841be14e295d2c8c602038f066712c"
+  }
+}

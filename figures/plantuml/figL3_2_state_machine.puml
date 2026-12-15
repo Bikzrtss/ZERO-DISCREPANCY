@@ -1,0 +1,32 @@
+@startuml SirkuitResistansi_State_Machine
+!theme plain
+title Mesin Status (State Machine) UML 2.5 — Siklus Tindak Lanjut Tertutup SIRKUIT RESISTANSI
+
+[*] --> NEW : S_t >= h ATAU Sentinel SOP
+
+state "Jalur Tindak Lanjut Klinis-Epidemiologis" as MainTrack {
+  NEW --> ACKNOWLEDGED : Petugas berwenang terima\n(Eskalasi Pra-SLA pada t = 0,75 jam)
+  ACKNOWLEDGED --> INVESTIGATING : Verifikasi ATLM/Mikrobiolog\n& mulai telaah PPI/PPRA
+  INVESTIGATING --> RESOLVED : Aksi SOP selesai +\nringkasan temuan dicatat
+  INVESTIGATING --> DISMISSED_WITH_REASON : Artefak / bukan klaster +\nalasan wajib & identitas petugas
+}
+
+state "Overlay Non-Terminal (Paralel)" as Overlay {
+  [*] --> ON_TIME
+  ON_TIME --> OVERDUE : t_ack > 2 jam ATAU t_triage > 4 jam
+  OVERDUE --> ON_TIME : Disposisi / eskalasi terselesaikan
+}
+
+state "Jalur Mutu Data Paralel" as QualityTrack {
+  [*] --> MUTU_MEMADAI
+  MUTU_MEMADAI --> DATA_REVIEW : G_t = FALSE ATAU Anomali Volume
+  DATA_REVIEW --> MUTU_MEMADAI : Audit ATLM/TI selesai &\nfeed kembali normal
+}
+
+note bottom of MainTrack
+  Invarian Keselamatan:
+  1. Pembaruan/koreksi data LIS menautkan versi baru,
+     TIDAK PERNAH menutup tiket aktif secara otomatis.
+  2. Setiap transisi menulis entri append-only ke Audit Ledger.
+end note
+@enduml

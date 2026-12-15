@@ -1,0 +1,51 @@
+@startuml SirkuitResistansi_Activity_Swimlane
+!theme plain
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Times New Roman"
+skinparam ActivityBorderColor #1B365D
+skinparam ActivityBackgroundColor #F4F7FA
+skinparam SwimlaneBorderColor #334155
+
+title Diagram Aktivitas UML 2.5 — Kontrak Keputusan Ortogonal Dua Jalur SIRKUIT RESISTANSI
+
+|LIS / SIMRS (Read-Only)|
+start
+:Hasil Kultur Darah & AST Terverifikasi\n(FHIR DiagnosticReport / CSV Pseudonim);
+
+|Quality Gate & Deduplikasi|
+:Validasi Skema, Versi Koreksi,\nStandar Breakpoint (CLSI/EUCAST),\ndan Deduplikasi Episode (14 Hari);
+:Hitung Penyebut Evaluable (n_t),\nKasus Resistan (x_t), dan Vektor Mutu\n(q_t, coverage c_t, lag tau_90, rasio volume);
+
+|Mesin Keputusan Ortogonal|
+fork
+  :Jalur I — Radar Resistansi\nHitung LLR Binomial L_t & CUSUM S_t;
+  if (Flag Sentinel SOP Aktif\nATAU S_t >= h?) then (Ya)
+    :Emit Tiket REVIEW_PRIORITAS\n(Tak Pernah Ditahan oleh Gate);
+  else (Tidak)
+    if (Gerbang Kepercayaan G_t = TRUE?) then (Ya)
+      :Status: TIDAK_ADA_SINYAL\n(Pada Model Statistik);
+    else (Tidak)
+      :Status: BUKTI_TERBATAS\n(Abstensi — Bukan Aman);
+    endif
+  endif
+fork again
+  :Jalur II — Gerbang Kepercayaan (4D)\nCek n_t>=20, q_t>=90%, c_t>=95%, lag<=24j\n+ Monitor Rasio Volume Kultur;
+  if (G_t = FALSE ATAU Anomali Volume?) then (Ya)
+    :Buka Tiket Paralel DATA_REVIEW\n(Tidak Menutup Jalur I);
+  else (Tidak)
+    :Status Mutu: MUTU_MEMADAI;
+  endif
+end fork
+
+|ATLM, Mikrobiolog, PPI & PPRA|
+if (Tiket REVIEW_PRIORITAS Terbuka?) then (Ya)
+  :Pra-SLA Eskalasi Proaktif (0,75 jam)\nKonfirmasi Penerimaan (ACKNOWLEDGED);
+  :Investigasi Mikrobiologi & Epidemiologi\n(INVESTIGATING -> PPI / PPRA);
+  :Catat Disposisi Beralasan\n(RESOLVED / DISMISSED_WITH_REASON);
+endif
+if (Tiket DATA_REVIEW Terbuka?) then (Ya)
+  :Audit ATLM + TI Rumah Sakit\n(Cek Feed, Kelengkapan, Bias Seleksi);
+endif
+:Rekam ke Audit Ledger Append-Only\n(Tautan Versi, Owner, Timestamp, Hash);
+stop
+@enduml

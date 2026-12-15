@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sirkuit Resistansi • VSI-01</title>
+  <meta name="description" content="Surveilans laboratorium yang membaca sinyal resistansi bersama mutu datanya, lalu memastikan ada yang menindaklanjuti. Purwarupa data sintetis untuk JTLM National Competition 2027.">
+  <meta name="theme-color" content="#05070A">
+  <script>
+    // set theme + language before first paint so nothing flashes
+    (function () {
+      try {
+        var t = localStorage.getItem("sr-theme");
+        var l = localStorage.getItem("sr-lang");
+        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+        if (l === "en" || l === "id") document.documentElement.lang = l;
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cormorant+Garamond:ital,wght@1,500;1,600&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <div class="field" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+    <span class="field-grid"></span>
+    <span class="field-scan"></span>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- preloader: curved tube + dashed bar -->
+  <div id="preloader" role="status" aria-live="polite">
+    <div class="tube">
+      <div class="glare" aria-hidden="true"><span></span><span></span></div>
+      <div class="tube-bottom">
+        <div class="tube-labels">
+          <span data-i18n="pre.loading">MEMUAT • MENYELARASKAN PARITAS</span>
+          <span class="tnum" id="preCount">0</span>
+        </div>
+        <div class="dash-track"><div class="dash-fill" id="preFill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- fixed chrome -->
+  <a class="brand" href="#hero" aria-label="Sirkuit Resistansi">
+    <span class="brand-top">SIRKUIT</span>
+    <span class="brand-script">Resistansi</span>
+  </a>
+
+  <div class="chrome-right">
+    <div class="switches" role="group" aria-label="Tampilan">
+      <div class="seg" role="group" aria-label="Bahasa">
+        <button type="button" class="seg-btn" data-lang="id">ID</button>
+        <button type="button" class="seg-btn" data-lang="en">EN</button>
+      </div>
+      <button type="button" class="theme-btn" id="themeBtn" aria-label="Ganti tema">
+        <span class="theme-dot" aria-hidden="true"></span>
+        <span id="themeLbl">GELAP</span>
+      </button>
+    </div>
+    <nav class="nav" aria-label="Bab">
+      <a class="nav-item" href="#story" data-sec="story"><span class="nav-meta" data-i18n="nav.m1">01 • MASALAH</span><span class="nav-word" data-i18n="nav.w1">Cerita</span></a>
+      <a class="nav-item" href="#explode" data-sec="explode"><span class="nav-meta" data-i18n="nav.m2">02 • KOMPONEN</span><span class="nav-word" data-i18n="nav.w2">Bongkar</span></a>
+      <a class="nav-item" href="#crt" data-sec="crt"><span class="nav-meta" data-i18n="nav.m3">03 • MONITOR</span><span class="nav-word" data-i18n="nav.w3">Monitor</span></a>
+      <a class="nav-item" href="#showcase" data-sec="showcase"><span class="nav-meta" data-i18n="nav.m4">04 • BUKTI</span><span class="nav-word" data-i18n="nav.w4">Arsip</span></a>
+    </nav>
+  </div>
+
+  <p class="disclaimer" data-i18n-html="ui.disclaimer">* Purwarupa<br>&nbsp;&nbsp;data sintetis,<br>&nbsp;&nbsp;bukan alat<br>&nbsp;&nbsp;medis</p>
+  <div class="rail" aria-hidden="true"><div class="rail-thumb" id="railThumb"></div></div>
+
+  <!-- 01 HERO -->
+  <header id="hero" class="hero">
+    <div class="hero-stage"><div class="hero-3d"><canvas id="hero3d" aria-label="Model 3D enam modul perangkat lunak"></canvas></div></div>
+
+    <aside class="telemetry aero-glass" aria-label="Telemetri">
+      <div class="tele-head">
+        <span class="micro" data-i18n="tele.head">[ TELEMETRI • DEMO ]</span>
+        <span class="live"><i></i><span data-i18n="tele.live">LANGSUNG</span></span>
+      </div>
+      <canvas class="pulse" data-kind="ecg" data-tone="cyan" height="64"></canvas>
+      <dl class="tele-grid">
+        <div><dt class="micro" data-i18n="tele.k1">BATCH MASUK</dt><dd class="tnum" id="teleBatch">1.284</dd></div>
+        <div><dt class="micro" data-i18n="tele.k2">CAKUPAN</dt><dd class="tnum" id="teleCov">97,6%</dd></div>
+        <div><dt class="micro" data-i18n="tele.k3">JEDA τ90</dt><dd class="tnum" id="teleLag">4,2 j</dd></div>
+      </dl>
+      <p class="tele-foot" data-i18n="tele.foot">Angka berganti dari simulasi sintetis • tanpa data pasien</p>
+    </aside>
+
+    <div class="vcols" aria-hidden="true">
+      <div class="vcol" data-i18n="hero.v1">SURVEILANS LABORATORIUM ADAPTIF</div>
+      <div class="vcol mono">E. COLI 3GC-R • SDG 3.d.2 • ZERO PHI</div>
+      <div class="vcol" data-i18n="hero.v3">BIMO SATRIO • UNIVERSITAS BRAWIJAYA</div>
+    </div>
+
+    <div class="hero-copy">
+      <p class="micro hero-tag">[ VSI-01 • JTLM NC 2027 • <span data-i18n="hero.sub">SUBTEMA B</span> ]</p>
+      <p class="hero-eyebrow" data-i18n-html="hero.eyebrow"></p>
+      <h1 class="holo" id="heroTitle"></h1>
+      <p class="hero-lead" data-i18n="hero.lead"></p>
+      <div class="hero-actions">
+        <a class="pill pill-solid" href="#explode" data-i18n="hero.cta1">Bongkar komponennya ↓</a>
+        <a class="pill" href="#crt" data-i18n="hero.cta2">Buka monitor</a>
+      </div>
+    </div>
+
+    <div class="trinitron" id="miniTv" role="button" tabindex="0" aria-label="Lompat ke monitor">
+      <div class="tri-screen">
+        <canvas class="pulse" data-kind="ecg" data-tone="cyan" data-grid="1"></canvas>
+        <span class="tri-tag micro" data-i18n="hero.tv">DENYUT DATA • KLIK</span>
+      </div>
+      <div class="tri-side"><span class="knob"></span><span class="knob"></span><span class="grille"></span></div>
+    </div>
+  </header>
+
+  <!-- 02 STORY + EXPLODE -->
+  <section id="story" class="story" data-tone="paper">
+    <div class="wrap">
+      <div class="story-intro">
+        <div>
+          <p class="micro eyebrow" data-i18n="story.eyebrow">01 • MASALAHNYA</p>
+          <h2 class="h2" data-i18n-html="story.h2"></h2>
+          <p class="body" data-i18n-html="story.p1"></p>
+          <p class="body" data-i18n-html="story.p2"></p>
+          <p class="body" data-i18n-html="story.p3"></p>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-num tnum coral">36.500</div><p class="stat-cap" data-i18n="story.s1"></p></div>
+          <div class="stat"><div class="stat-num tnum">147.000</div><p class="stat-cap" data-i18n="story.s2"></p></div>
+          <div class="stat"><div class="stat-num tnum cyan">70,8%</div><p class="stat-cap" data-i18n-html="story.s3"></p></div>
+          <div class="stat"><div class="stat-num tnum cyan" id="statParity">11/11</div><p class="stat-cap" data-i18n="story.s4"></p></div>
+        </div>
+      </div>
+
+      <div id="explode" class="explode-track">
+        <div class="explode-stage">
+          <div class="explode-card aero-glass">
+            <div class="explode-hud micro">
+              <span data-i18n="exp.hud">[ ANATOMI 3D • GESER ATAU GULIR UNTUK MEMBONGKAR ]</span>
+              <span class="tnum" id="expParity">PARITAS …</span>
+            </div>
+            <canvas id="explode3d" tabindex="0" aria-label="Anatomi 3D enam modul yang bisa dibongkar"></canvas>
+            <div class="explode-bar">
+              <div class="chip-row">
+                <button class="chip active" data-mode="pbr" type="button" data-i18n="exp.m1">Material</button>
+                <button class="chip" data-mode="cad" type="button" data-i18n="exp.m2">Garis CAD</button>
+                <button class="chip" data-mode="xray" type="button" data-i18n="exp.m3">Sinar-X</button>
+                <button class="chip" id="btnQuickExplode" type="button" data-i18n="exp.m4">Bongkar penuh</button>
+              </div>
+              <label class="slider-wrap micro">
+                <span data-i18n="exp.slider">BONGKAR</span>
+                <input id="explodeRange" type="range" min="0" max="100" value="62">
+                <span class="tnum" id="explodePct">62%</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="inspector aero-glass">
+            <p class="micro eyebrow" data-i18n="exp.insp">02 • ISI DI DALAMNYA</p>
+            <div class="pin-strip" id="pinStrip"></div>
+            <p class="micro comp-code" id="compCode"></p>
+            <h3 class="comp-title" id="compTitle"></h3>
+            <p class="comp-desc" id="compDesc"></p>
+            <canvas class="pulse inspector-pulse" data-kind="eeg" data-tone="cyan" height="44"></canvas>
+            <div class="spec" id="compSpecs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 CRT MONITOR -->
+  <section id="crt" class="crt-section">
+    <div class="bezel">
+      <div class="glare" aria-hidden="true"><span></span><span></span></div>
+
+      <div class="osd">
+        <div class="osd-side">
+          <span data-i18n="crt.home">■ BERANDA</span>
+          <span class="tnum" id="timecode">00:00:00</span>
+        </div>
+        <div class="osd-brand">
+          <div class="osd-lockup"><span class="stripes"></span><span class="osd-word">Sirkuit</span></div>
+          <div class="osd-year"><span data-i18n="crt.year">TAHUN</span><span class="tnum">2027</span></div>
+        </div>
+        <div class="osd-side">
+          <button class="osd-btn active" data-wb="vhs" type="button" data-i18n="crt.t1">RAK KASET</button>
+          <button class="osd-btn" data-wb="sim" type="button" data-i18n="crt.t2">LAB KEPUTUSAN</button>
+          <button class="osd-btn" data-wb="bode" type="button">BODE</button>
+          <button class="osd-btn" data-wb="audit" type="button">AUDIT</button>
+        </div>
+      </div>
+
+      <div class="vhs-stage active" id="wb-vhs">
+        <div class="vhs-fan" id="vhsFan"></div>
+        <div class="vhs-caption">
+          <p class="cap-kicker" id="capKicker"></p>
+          <p class="cap-main" id="capMain"></p>
+          <p class="cap-tags" id="capTags"></p>
+          <button class="load-btn" id="btnLoadTape" type="button" data-i18n="crt.load">[ ▶ PUTAR DI MONITOR ]</button>
+        </div>
+      </div>
+
+      <div class="bench" id="bench">
+        <div class="bench-top">
+          <span id="benchTitle"></span>
+          <button class="osd-btn" id="btnBackVhs" type="button" data-i18n="crt.back">[ ◀ KEMBALI KE RAK ]</button>
+        </div>
+
+        <div class="pane" id="wb-sim">
+          <div class="pane-grid">
+            <div>
+              <div class="presets" id="presetRow">
+                <button class="chip" data-pr="normal" type="button" data-i18n="lab.p1">Normal</button>
+                <button class="chip active" data-pr="paradox1" type="button" data-i18n="lab.p2">Paradoks 6/30</button>
+                <button class="chip" data-pr="paradox2" type="button" data-i18n="lab.p3">Pekan ke-2</button>
+                <button class="chip" data-pr="dropout" type="button" data-i18n="lab.p4">Data putus</button>
+                <button class="chip" data-pr="sentinel" type="button" data-i18n="lab.p5">Sentinel + putus</button>
+                <button class="chip" data-pr="mnar" type="button">MNAR 60%</button>
+                <button class="chip chip-warn" id="btnNaive" type="button"></button>
+              </div>
+              <div class="sliders">
+                <div class="sl"><label>nₜ <b class="tnum" id="v_n">30</b></label><input id="in_n" type="range" min="0" max="80" value="30"></div>
+                <div class="sl"><label>xₜ <b class="tnum" id="v_x">6</b></label><input id="in_x" type="range" min="0" max="80" value="6"></div>
+                <div class="sl"><label>Sₜ₋₁ <b class="tnum" id="v_sprev">2,00</b></label><input id="in_sprev" type="range" min="0" max="6" step="0.05" value="2.00"></div>
+                <div class="sl"><label>h <b class="tnum" id="v_h">4,00</b></label><input id="in_h" type="range" min="1.5" max="7.0" step="0.1" value="4.0"></div>
+                <div class="sl"><label>cₜ <b class="tnum" id="v_cov">100%</b></label><input id="in_cov" type="range" min="0" max="100" value="100"></div>
+                <div class="sl"><label>τ90 <b class="tnum" id="v_lag">4 j</b></label><input id="in_lag" type="range" min="0" max="48" value="4"></div>
+              </div>
+            </div>
+            <div>
+              <div class="tracks">
+                <div class="track" id="track1">
+                  <div class="tk"><span data-i18n="lab.track1">JALUR I • SINYAL</span> <span class="tnum">[ Lₜ <span id="outL">+1,12</span> • Sₜ <span id="outS">3,12</span> ]</span></div>
+                  <div class="tv" id="outSignal">TIDAK_ADA_SINYAL</div>
+                  <div class="ts" id="outSignalSub"></div>
+                </div>
+                <div class="track" id="track2">
+                  <div class="tk"><span data-i18n="lab.track2">JALUR II • MUTU DATA</span> <span class="tnum">[ <span id="outG">PASS</span> ]</span></div>
+                  <div class="tv" id="outQuality">MUTU_MEMADAI</div>
+                  <div class="ts" id="outQualitySub"></div>
+                </div>
+              </div>
+              <canvas id="cusumCanvas" class="scope" width="520" height="136"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane" id="wb-bode">
+          <div class="pane-grid">
+            <div>
+              <div class="scope-head">
+                <span>yₜ = αuₜ + (1−α)yₜ₋₁</span>
+                <span class="tnum" id="bodeReadout">−13,98 dB • −36,87°</span>
+              </div>
+              <div class="sliders two">
+                <div class="sl"><label data-i18n="lab.alpha">Bobot α</label><b class="tnum" id="v_alpha">0,25</b><input id="in_alpha" type="range" min="0.10" max="1.00" step="0.05" value="0.25"></div>
+                <div class="sl"><label data-i18n="lab.cycle">Siklus T</label><b class="tnum" id="v_T">4</b><input id="in_T" type="range" min="2" max="12" step="1" value="4"></div>
+              </div>
+              <canvas id="bodeCanvas" class="scope" width="520" height="145"></canvas>
+            </div>
+            <div>
+              <p class="scope-head cyan" data-i18n="lab.wave">ANTREAN MENTAH uₜ DIBANDING YANG DITAMPILKAN yₜ</p>
+              <canvas id="waveCanvas" class="scope" width="480" height="155"></canvas>
+              <p class="scope-note" data-i18n="lab.waveNote">Aturan tampilan: angka antrean mentah dan umur tugas tertua selalu ditunjukkan apa adanya, tanpa dihaluskan.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane" id="wb-audit">
+          <div class="audit-bar">
+            <div class="presets">
+              <button class="chip active" id="actCreate" type="button" data-i18n="aud.b1">+ Tiket baru</button>
+              <button class="chip" id="actAck" type="button" data-i18n="aud.b2">1. Terima</button>
+              <button class="chip" id="actInv" type="button" data-i18n="aud.b3">2. Selidiki</button>
+              <button class="chip" id="actV2" type="button" data-i18n="aud.b4">↻ Koreksi LIS v2</button>
+              <button class="chip" id="actResolve" type="button" data-i18n="aud.b5">3. Selesai</button>
+              <button class="chip" id="actCsv" type="button">⬇ CSV</button>
+            </div>
+            <span class="tnum audit-status" id="ticketStatus">IDLE</span>
+          </div>
+          <input class="audit-reason" id="auditReason" type="text" aria-label="Alasan disposisi">
+          <div class="audit-log tnum" id="auditLog"></div>
+        </div>
+      </div>
+
+      <div class="osd">
+        <div class="osd-side">
+          <span class="tnum" id="wibClock">00:00</span>
+          <button class="osd-btn" id="btnBw" type="button"></button>
+        </div>
+        <div class="osd-side">
+          <span data-i18n="crt.src">SUMBER • PYTHON 3.14</span>
+          <span class="tnum" id="parityBot">PARITAS 11/11</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 ARCHIVE -->
+  <section id="showcase" class="finale">
+    <p class="micro finale-sub" data-i18n="fin.sub">04 • ARSIP UJI • 300 BENIH • 62.400 MINGGU-BANGSAL</p>
+    <h2 class="h2 finale-h2" data-i18n-html="fin.h2"></h2>
+    <div class="arc-stage">
+      <div class="giant tnum" id="giantNum" aria-hidden="true">2027</div>
+      <div class="arc-row" id="arcRow"></div>
+      <div class="arc-nav">
+        <button class="pn prev" id="btnPrev" type="button" data-i18n="fin.prev">Sebelumnya</button>
+        <button class="pn next" id="btnNext" type="button" data-i18n="fin.next">Berikutnya</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="seam" aria-hidden="true">
+    <svg viewBox="0 0 1440 250" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <path class="s1" d="M848,20 C866,10 908,14 914,28 C920,42 874,46 854,38 C840,32 838,26 848,20 Z"/>
+      <ellipse class="s3" cx="882" cy="27" rx="22" ry="8"/>
+      <ellipse class="s4" cx="882" cy="27" rx="11" ry="4"/>
+      <path class="s1" d="M842,58 C856,42 874,52 872,72 C870,86 836,84 838,68 Z"/>
+      <circle class="s2" cx="856" cy="66" r="8"/>
+      <ellipse class="s1" cx="268" cy="78" rx="20" ry="9"/>
+      <circle class="s2" cx="904" cy="84" r="7"/>
+      <path class="s1" d="M0,42 C38,48 44,126 16,154 C58,150 76,94 128,96 C182,98 152,188 214,202 C272,214 294,168 352,188 C398,204 416,118 468,116 C528,114 584,136 654,122 C718,108 758,86 792,126 C818,156 842,76 926,64 C1010,52 1086,82 1168,78 C1246,74 1304,54 1368,62 C1404,68 1416,104 1440,108 L1440,250 L0,250 Z"/>
+      <path class="s2" d="M0,56 C44,62 50,136 26,164 C66,160 84,106 134,108 C188,110 158,198 220,211 C278,223 300,178 358,197 C404,213 422,128 474,126 C534,124 590,145 660,131 C724,117 762,96 796,135 C822,165 848,86 932,74 C1016,62 1092,92 1174,88 C1252,84 1310,64 1372,72 C1408,78 1418,113 1440,117 L1440,250 L0,250 Z"/>
+      <path class="s3" d="M0,68 C50,74 56,145 34,172 C74,168 92,116 140,118 C194,120 164,206 226,219 C284,230 306,186 364,205 C410,220 428,136 480,134 C540,132 596,153 666,139 C730,125 766,104 800,143 C826,172 854,94 938,83 C1022,72 1098,100 1180,96 C1258,92 1314,73 1376,81 C1410,87 1420,121 1440,125 L1440,250 L0,250 Z"/>
+      <path class="s4" d="M0,78 C56,84 62,153 42,179 C80,175 98,125 146,127 C200,129 170,213 232,226 C290,236 312,193 370,212 C416,226 434,143 486,141 C546,139 602,160 672,146 C736,132 770,112 804,150 C830,178 860,102 944,91 C1028,80 1104,108 1186,104 C1264,100 1318,81 1380,89 C1412,95 1422,128 1440,132 L1440,250 L0,250 Z"/>
+      <path class="s5" d="M0,86 C60,92 67,160 48,185 C86,181 104,132 152,134 C205,136 176,219 238,232 C296,242 318,200 376,218 C422,232 440,150 492,148 C552,146 608,166 678,153 C740,139 774,119 808,156 C834,184 865,109 949,98 C1033,87 1109,115 1191,111 C1269,107 1322,88 1384,96 C1415,102 1424,135 1440,139 L1440,250 L0,250 Z"/>
+      <path class="s6" d="M0,93 C64,99 72,166 54,191 C92,187 110,138 158,140 C210,142 182,225 244,237 C302,247 324,206 382,223 C428,237 446,156 498,154 C558,152 614,172 684,159 C745,145 778,125 812,162 C838,189 870,115 954,104 C1038,93 1114,121 1196,117 C1274,113 1326,95 1388,103 C1418,109 1426,141 1440,145 L1440,250 L0,250 Z"/>
+      <path class="s5" d="M1182,136 C1198,116 1228,136 1218,168 C1208,194 1172,184 1174,156 Z"/>
+      <path class="s3" d="M1190,145 C1201,132 1216,146 1210,165 C1204,180 1184,172 1186,155 Z"/>
+      <path class="s5" d="M946,198 C958,184 978,196 968,218 C958,236 938,220 946,198 Z"/>
+      <ellipse class="s4" cx="957" cy="208" rx="6" ry="9"/>
+      <path class="s5" d="M1132,208 C1154,198 1192,212 1178,228 C1164,242 1122,228 1132,208 Z"/>
+      <ellipse class="s2" cx="1152" cy="218" rx="11" ry="6"/>
+    </svg>
+  </div>
+
+  <!-- 05 EVIDENCE -->
+  <section id="evidence" class="evidence" data-tone="paper">
+    <div class="wrap">
+      <p class="micro eyebrow" data-i18n="ev.eyebrow">05 • BUKTI YANG BISA DIULANG</p>
+      <h2 class="h2" data-i18n-html="ev.h2"></h2>
+      <div class="thumbs" id="thumbs"></div>
+
+      <div class="tblock">
+        <h3 class="h3" data-i18n="ev.t1"></h3>
+        <div class="tscroll">
+          <table class="booktabs tnum" id="benchTable">
+            <thead><tr>
+              <th data-i18n="ev.c0">Skenario</th>
+              <th class="num" data-i18n="ev.c1">A • hitung kasus</th>
+              <th class="num" data-i18n="ev.c2">C tanpa jalur pintas</th>
+              <th class="num" data-i18n="ev.c3">C ketat • alarm setara</th>
+              <th class="num" data-i18n="ev.c4">C • SIRKUIT penuh</th>
+              <th class="num" data-i18n="ev.c5">Tiket mutu</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="manifest micro" id="manifestLine"></p>
+      </div>
+
+      <div class="tblock last">
+        <h3 class="h3" data-i18n="ev.t2"></h3>
+        <div class="tscroll">
+          <table class="booktabs tnum" id="slaTable">
+            <thead><tr>
+              <th data-i18n="ev.q0">Kebijakan</th>
+              <th class="num" data-i18n="ev.q1">Panggil cadangan</th>
+              <th class="num" data-i18n="ev.q2">Telat terima &gt; 2 jam</th>
+              <th class="num" data-i18n="ev.q3">Belum ditangani &gt; 4 jam</th>
+              <th class="num" data-i18n="ev.q4">Median terima</th>
+              <th class="num" data-i18n="ev.q5">Panggilan terlalu dini</th>
+            </tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="shutter" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  <footer class="footer">
+    <div class="wrap">
+      <div class="ft-cols">
+        <div>
+          <h4 class="ft-h" data-i18n="ft.h1">Navigasi</h4>
+          <div class="pills">
+            <a class="opill" href="#hero" data-i18n="ft.n0">Ke atas</a>
+            <a class="opill" href="#story" data-i18n="ft.n1">Masalahnya</a>
+            <a class="opill" href="#explode" data-i18n="ft.n2">Bongkar komponen</a>
+            <a class="opill" href="#crt" data-i18n="ft.n3">Monitor &amp; Bode</a>
+            <a class="opill" href="#showcase" data-i18n="ft.n4">Arsip uji</a>
+          </div>
+          <h4 class="ft-h" data-i18n="ft.h2">Kredit</h4>
+          <div class="pills">
+            <a class="opill" href="https://github.com/Bikzrtss" target="_blank" rel="noopener">Bimo Satrio • UB ↗</a>
+            <span class="opill">JTLM NC 2027 • <span data-i18n="hero.sub">SUBTEMA B</span></span>
+          </div>
+        </div>
+        <div>
+          <h4 class="ft-h" data-i18n="ft.h3">Artefak</h4>
+          <div class="pills">
+            <a class="opill" href="experiments/simulasi_sirkuit.py">simulasi_sirkuit.py ↗</a>
+            <a class="opill" href="experiments/audit_independen.py">audit_independen.py ↗</a>
+            <a class="opill" href="experiments/MANIFEST_SHA256.json">MANIFEST_SHA256.json ↗</a>
+            <button class="opill" id="btnCopyApa" type="button" data-i18n="ft.copy">Salin sitasi APA 7 ↗</button>
+          </div>
+        </div>
+        <div>
+          <h4 class="ft-h">Sirkuit Resistansi</h4>
+          <p class="ft-p" data-i18n="ft.about"></p>
+          <p class="ft-p dim" data-i18n="ft.formHint"></p>
+          <form class="ft-form" id="hashForm">
+            <input class="ft-input" id="hashActor" type="text" aria-label="Peran">
+            <input class="ft-input" id="hashNote" type="text" aria-label="Catatan">
+            <button class="ft-submit" type="submit" id="hashBtn" data-i18n="ft.sign">Tanda tangani di perangkat ini</button>
+          </form>
+        </div>
+      </div>
+      <div class="ft-mark">Sirkuit</div>
+      <div class="ft-legal">
+        <span data-i18n="ft.l1">Purwarupa data sintetis • tanpa data pasien • bukan alat medis</span>
+        <span>JTLM National Competition 2027 • Poltekkes Kemenkes Denpasar</span>
+        <span>© 2027 Bimo Satrio • Universitas Brawijaya</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/benchmark_data.js"></script>
+  <script src="assets/i18n.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
