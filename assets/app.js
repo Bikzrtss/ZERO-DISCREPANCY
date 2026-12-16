@@ -209,18 +209,18 @@
         specs: [
           ["4 Syarat", "nₜ ≥ 20 episode • lengkap ≥ 90% • kiriman ≥ 95% • jeda ≤ 24 j"],
           ["Pengawas Bias", "Rasio volume di luar 0,65–1,65 memicu cek ATLM"],
-          ["Kejujuran S7", "Menandai 10.781 minggu saat 60% hasil peka hilang"]
+          ["Kejujuran S7", "1.175/1.674 FA (70,2%) bertanda mutu; 499 tanpa tanda"]
         ]
       },
       en_data: {
-        code: "MODULE 04 • 4D CONFIDENCE GATE",
-        callout: "04 • 4D QUALITY GATE",
+        code: "MODULE 04 • 4D QUALITY CHECK",
+        callout: "04 • 4D QUALITY CHECK",
         title: "Four-Dimension Feed & Volume Guard",
         desc: "Checks sample size, field completeness, batch coverage, and ingestion lag alongside total culture volume so selective missingness triggers an immediate audit instead of silent false reassurance.",
         specs: [
           ["4 Checks", "nₜ ≥ 20 episodes • schema ≥ 90% • batches ≥ 95% • lag ≤ 24 h"],
           ["Bias Guard", "Volume ratio outside 0.65–1.65 flags selection review"],
-          ["S7 Honesty", "Flags 10,781 ward-weeks when 60% susceptible rows drop"]
+          ["S7 Honesty", "1,175/1,674 FA (70.2%) coincided with flag; 499 unflagged"]
         ]
       }
     },
@@ -231,22 +231,22 @@
         code: "MODUL 05 • PENGATUR JALUR TERTUTUP",
         callout: "05 • JALUR PINTAS & SLA",
         title: "Jalur Pintas Kritis & Panggilan Menit ke-45",
-        desc: "Menjamin temuan bakteri kritis maupun sinyal lonjakan tetap tembus 100% walaupun jalur data sedang bermasalah, lalu menghubungi petugas cadangan pada menit ke-45 sebelum batas terima 2 jam terlewat.",
+        desc: "Menjamin kejadian sentinel terlabeli dan sinyal lonjakan tetap diteruskan walau aliran data terganggu, lalu menghubungi petugas cadangan pada menit ke-45 sejak tugas dibuat (75 menit sebelum tenggat 2 jam).",
         specs: [
-          ["Jaminan S8", "1.200 dari 1.200 temuan kritis lolos saat data mati total"],
-          ["Kecepatan S9", "Telat terima > 2 jam turun dari 60,5% ke 1,32% (−97,8%)"],
-          ["Biaya Terbuka", "5,04% (84/1.666) panggilan cadangan dini dicatat jujur"]
+          ["Simulasi S8", "1.200/1.200 kejadian sentinel terlabeli diteruskan saat putus"],
+          ["Simulasi S9", "Telat terima > 2 jam turun 60,5% → 1,32% (−97,8%, asumsi 60% sibuk)"],
+          ["Biaya Terbuka", "84 panggilan dini (5,04%); belum selesai > 4 jam turun ke 8,5%"]
         ]
       },
       en_data: {
         code: "MODULE 05 • CLOSED-LOOP ROUTER",
-        callout: "05 • BYPASS & PRE-SLA",
-        title: "Non-Masking Bypass & 45-Minute Pre-SLA",
-        desc: "Ensures critical sentinel findings and statistical alerts never get blocked by broken data feeds, and pages backup staff at 45 minutes—well before the 2-hour acceptance target expires.",
+        callout: "05 • BYPASS & 45-MIN TRIGGER",
+        title: "Non-Masking Bypass & 45-Minute Escalation",
+        desc: "Forwards tagged sentinel findings and statistical alerts even during broken feeds, paging backup staff at minute 45 from ticket creation (75 minutes before the 2-hour acceptance deadline).",
         specs: [
-          ["S8 Invariant", "1,200 of 1,200 sentinel events delivered during blackout"],
-          ["S9 Queue", "Late acceptance > 2 h cut from 60.5% to 1.32% (−97.8%)"],
-          ["Open Cost", "5.04% (84/1,666) early backup pings reported transparently"]
+          ["S8 Logic", "1,200/1,200 pre-tagged sentinel inputs forwarded in blackout"],
+          ["S9 Queue", "Late ack > 2 h cut 60.5% → 1.32% (−97.8%, 60% busy assumption)"],
+          ["Open Cost", "84 early pings (5.04%); unresolved > 4 h cut to 8.5%"]
         ]
       }
     },
@@ -259,7 +259,7 @@
         title: "Catatan Tanggung Jawab & Kendali Manusia",
         desc: "Merekam siapa yang menerima, menyelidiki, dan menutup setiap tiket lengkap dengan alasan serta sidik SHA-256. Jika laporan laboratorium direvisi ke versi v2, tiket aktif diperbarui tetapi dilarang menutup sendiri.",
         specs: [
-          ["Alur Tiket", "BARU → DITERIMA → DISELIDIKI → SELESAI / DITOLAK"],
+          ["Alur Ketat", "Wajib berurutan (BARU → DITERIMA → DISELIDIKI → SELESAI) + alasan manual"],
           ["Aturan Grafik", "Bode −13,98 dB → antrean mentah wajib tampil tanpa polesan"],
           ["Wewenang", "Ubah ambang hanya lewat persetujuan komite rumah sakit"]
         ]
@@ -270,7 +270,7 @@
         title: "Cryptographic Trace & Human Governance",
         desc: "Records every ticket owner, timestamp, mandatory reason, and SHA-256 hash. When an amended LIS report (v2) arrives, the active ticket updates its link without ever auto-closing.",
         specs: [
-          ["Lifecycle", "NEW → ACKNOWLEDGED → INVESTIGATING → RESOLVED"],
+          ["Strict FSM", "Sequential only (NEW → ACKNOWLEDGED → INVESTIGATING → RESOLVED) + manual note"],
           ["Chart Rule", "Bode −13.98 dB → raw backlog must display unfiltered"],
           ["Authority", "Threshold recalibration requires hospital committee sign-off"]
         ]
@@ -281,61 +281,86 @@
   const VHS_TAPES = [
     {
       tone: "cyan", tab: "sim", preset: "paradox2", metric: "+17,3 pp", metricEn: "+17.3 pp",
-      id: { kicker: "KASET 01 • PARADOKS 6 DARI 30", hdr: "Mikrobiologi Bangsal", sub: "Deteksi naik pada alarm setara", title: "PARADOKS\n6 DARI 30", main: "Pada batas alarm palsu yang sama ketatnya (0,34 per 100), radar proporsi menangkap 79,8% lonjakan dibanding 62,5% pada cara hitung kasus biasa.", tags: "BINOMIAL CUSUM • 300 BENIH BERPASANGAN" },
-      en: { kicker: "TAPE 01 • THE 6-OF-30 PARADOX", hdr: "Ward Microbiology", sub: "Higher recall at matched false alerts", title: "6 OF 30\nPARADOX", main: "At an identical false-alert budget (0.34 per 100), proportion CUSUM catches 79.8% of creeping clusters versus 62.5% for case counts.", tags: "BINOMIAL CUSUM • 300 PAIRED SEEDS" }
+      id: { kicker: "KASET 01 • PARADOKS 6 DARI 30", hdr: "Mikrobiologi Bangsal", sub: "C-Ketat vs Hitung Kasus (alarm setara)", title: "PARADOKS\n6 DARI 30", main: "Pada beban alarm palsu yang hampir identik (181 vs 182), C-Ketat menangkap 79,8% lonjakan dibanding 62,5% pada hitung kasus (median jeda tetap 4 minggu; mode penuh 87,1% dengan 484 alarm palsu).", tags: "CUSUM PROPORSI • 300 BENIH BERPASANGAN" },
+      en: { kicker: "TAPE 01 • THE 6-OF-30 PARADOX", hdr: "Ward Microbiology", sub: "C-Strict vs Case Count (matched FA)", title: "6 OF 30\nPARADOX", main: "At an almost identical false-alert load (181 vs 182), C-Strict detects 79.8% of gradual surges vs 62.5% for counts (median delay stays 4 weeks; full mode hits 87.1% at 484 FA).", tags: "PROPORTION CUSUM • 300 PAIRED SEEDS" }
     },
     {
       tone: "coral", tab: "sim", preset: "sentinel", metric: "100%", metricEn: "100%",
-      id: { kicker: "KASET 02 • JALUR PINTAS KRITIS", hdr: "Tanpa Penahanan Sinyal", sub: "1.200 / 1.200 temuan kritis lolos", title: "SINYAL\nTAK TERTAHAN", main: "Seluruh 1.200 temuan kritis tetap tersampaikan ke tim bangsal walau kiriman data otomatis mati total (saringan naif: 0%).", tags: "DUA JALUR INDEPENDEN • SKENARIO S8" },
-      en: { kicker: "TAPE 02 • SENTINEL BYPASS", hdr: "Zero Signal Masking", sub: "1,200 / 1,200 critical alerts delivered", title: "SENTINEL\nBYPASS", main: "All 1,200 critical sentinel events still reach clinical reviewers during a complete LIS feed blackout (naive quality filter: 0%).", tags: "ORTHOGONAL DUAL TRACK • SCENARIO S8" }
+      id: { kicker: "KASET 02 • JALUR PINTAS KRITIS", hdr: "Logika Penerusan S8", sub: "1.200 / 1.200 kejadian sentinel diteruskan", title: "SINYAL\nTAK TERTAHAN", main: "Seluruh 1.200 kejadian sentinel terlabeli tetap diteruskan ke jalur prioritas saat kiriman rutin terputus (saringan naif & CUSUM standar: 0,0%). Penerimaan lapangan tetap diuji pada percontohan.", tags: "DUA JALUR PARALEL • SKENARIO S8" },
+      en: { kicker: "TAPE 02 • SENTINEL BYPASS", hdr: "S8 Forwarding Logic", sub: "1,200 / 1,200 tagged sentinels forwarded", title: "SENTINEL\nBYPASS", main: "All 1,200 pre-tagged sentinel inputs still route to priority review during a routine feed blackout (naive filter & standard CUSUM: 0.0%). Field receipt requires hospital pilot validation.", tags: "PARALLEL DUAL TRACK • SCENARIO S8" }
     },
     {
       tone: "amber", tab: "bode", preset: "normal", metric: "−13,98 dB", metricEn: "−13.98 dB",
-      id: { kicker: "KASET 03 • BAHAYA GRAFIK HALUS", hdr: "Respons Frekuensi", sub: "α = 0,25 • siklus 4 mgg • sisa 20%", title: "REDAMAN\nBODE", main: "Penghalusan grafik beban kerja α = 0,25 memangkas tampilan lonjakan 4 mingguan hingga tersisa 20% saja dan menunda puncak hampir setengah minggu.", tags: "ANALISIS BODE • ANTREAN MENTAH WAJIB TAMPIL" },
-      en: { kicker: "TAPE 03 • CHART SMOOTHING LOSS", hdr: "Frequency Response", sub: "α = 0.25 • 4-wk cycle • 20% left", title: "BODE\nDAMPING", main: "An EWMA chart filter (α = 0.25) shrinks 4-week workload surges down to 20.0% visible height and delays the peak by 0.41 weeks.", tags: "DISCRETE BODE • RAW BACKLOG INVARIANT" }
+      id: { kicker: "KASET 03 • BAHAYA GRAFIK HALUS", hdr: "Respons Frekuensi", sub: "α = 0,25 • siklus 4 mgg • sisa 20%", title: "REDAMAN\nBODE", main: "Penghalusan grafik antrean α = 0,25 menyusutkan lonjakan 4 mingguan hingga tersisa 20% amplitudo aslinya. Karena itu, dasbor wajib menampilkan jumlah tugas aktual dan usia tugas tertua.", tags: "DIAGRAM BODE • ANTREAN AKTUAL WAJIB TAMPIL" },
+      en: { kicker: "TAPE 03 • CHART SMOOTHING LOSS", hdr: "Frequency Response", sub: "α = 0.25 • 4-wk cycle • 20% left", title: "BODE\nDAMPING", main: "An EWMA chart filter (α = 0.25) shrinks 4-week backlog surges down to 20.0% of true amplitude. Therefore, dashboards must show raw ticket counts and oldest task age.", tags: "BODE PLOT • RAW BACKLOG MANDATE" }
     },
     {
-      tone: "violet", tab: "sim", preset: "mnar", metric: "10.781", metricEn: "10,781",
-      id: { kicker: "KASET 04 • BATAS GAGAL JUJUR", hdr: "Transparansi Ilmiah", sub: "Bendera cek mutu saat data timpang", title: "UJI BIAS\nMNAR", main: "Saat 60% hasil bakteri peka obat sengaja dihilangkan, alarm palsu memang naik; namun pengawas volume langsung menyalakan 10.781 peringatan cek data.", tags: "PENGUNGKAPAN MODE GAGAL • SKENARIO S7" },
-      en: { kicker: "TAPE 04 • HONEST FAILURE LIMIT", hdr: "Scientific Transparency", sub: "Audit flags under selective loss", title: "MNAR\nDISCLOSURE", main: "When 60% of susceptible records vanish selectively, false alerts rise 7.9×—yet the volume guard raises 10,781 immediate data-audit flags.", tags: "HONEST FAILURE MODE • SCENARIO S7" }
+      tone: "violet", tab: "sim", preset: "mnar", metric: "70,2%", metricEn: "70.2%",
+      id: { kicker: "KASET 04 • BATAS GAGAL JUJUR", hdr: "Transparansi Ilmiah", sub: "1.175/1.674 FA bertanda mutu • 499 tanpa tanda", title: "UJI BIAS\nMNAR", main: "Saat 60% hasil peka hilang selektif (S7), 1.175 dari 1.674 alarm palsu (70,2%) bertepatan dengan penanda mutu, sementara 499 muncul tanpa penanda—membuktikan perlunya verifikasi manusia.", tags: "KETERBATASAN SISTEM • SKENARIO S7" },
+      en: { kicker: "TAPE 04 • HONEST FAILURE LIMIT", hdr: "Scientific Transparency", sub: "1,175/1,674 FA flagged • 499 unflagged", title: "MNAR\nDISCLOSURE", main: "When 60% of susceptible rows drop selectively (S7), 1,175 of 1,674 false alerts (70.2%) coincide with quality flags while 499 do not—proving human review remains essential.", tags: "HONEST FAILURE MODE • SCENARIO S7" }
     },
     {
       tone: "coral", tab: "audit", preset: "paradox2", metric: "−97,8%", metricEn: "−97.8%",
-      id: { kicker: "KASET 05 • PANGGILAN MENIT KE-45", hdr: "Tindak Lanjut Tertutup", sub: "Telat terima turun 1.008 → 22 tugas", title: "ESKALASI\nPRA-SLA", main: "Menghubungi petugas cadangan pada menit ke-45 memangkas keterlambatan terima tugas (> 2 jam) dari 60,5% menjadi tinggal 1,32%.", tags: "JEJAK SHA-256 • REVISI V2 ANTI-TUTUP" },
-      en: { kicker: "TAPE 05 • 45-MINUTE PRE-SLA", hdr: "Closed-Loop Handover", sub: "Late ack cut from 1,008 → 22 tasks", title: "PRE-SLA\nHANDOVER", main: "Proactive backup paging at 45 minutes slashes 2-hour acceptance breaches from 60.5% down to 1.32% across 1,666 simulated tasks.", tags: "SHA-256 LEDGER • V2 ANTI-AUTO-CLOSURE" }
+      id: { kicker: "KASET 05 • PANGGILAN MENIT KE-45", hdr: "Tindak Lanjut Tertutup", sub: "75 mnt sebelum tenggat 2 jam • 1.008 → 22", title: "ESKALASI\nMENIT KE-45", main: "Menghubungi petugas cadangan pada menit ke-45 sejak tugas dibuat menurunkan keterlambatan terima > 2 jam dari 60,5% ke 1,32% dan belum selesai > 4 jam ke 8,5% (asumsi 60% petugas utama sibuk).", tags: "FSM KETAT • REVISI V2 ANTI-TUTUP" },
+      en: { kicker: "TAPE 05 • 45-MINUTE ESCALATION", hdr: "Closed-Loop Handover", sub: "75 min before 2 h deadline • 1,008 → 22", title: "45-MIN\nHANDOVER", main: "Paging backup at minute 45 from ticket creation cuts > 2 h late acceptance from 60.5% to 1.32% and unresolved > 4 h to 8.5% under a 60% primary-unavailable assumption.", tags: "STRICT FSM • V2 ANTI-AUTO-CLOSURE" }
     }
   ];
 
+  const _s2 = RES && RES.scenarios ? RES.scenarios.S2_Lonjakan_Bertahap.methods : null;
+  const _s4 = RES && RES.scenarios ? RES.scenarios.S4_Gangguan_Kiriman.methods : null;
+  const _s5 = RES && RES.scenarios ? RES.scenarios.S5_Volume_2x_Stabil.methods : null;
+  const _s8 = RES && RES.scenarios ? RES.scenarios.S8_Sentinel_Blackout.methods : null;
+  const _s10 = RES && RES.scenarios ? RES.scenarios.S10_Endemik_Tinggi_70_85.methods : null;
+  const _q9 = RES && RES.queue_sla_S9 ? RES.queue_sla_S9 : null;
+
   const SHOWCASE_ITEMS = [
     {
-      num: "2027", b1: 87.1, b2: 62.5, freq: 1.4,
-      id: { tag: "S2 • LONJAKAN BERTAHAP 10% → 25%", stat: "+17,3 pp", name: "S2 — Bukti Alarm Setara", text: "Pada batas alarm palsu yang bahkan sedikit lebih ketat dari cara hitung kasus (0,343 vs 0,345/100), C-Ketat menangkap 79,8% klaster vs 62,5%. Mode penuh mencapai 87,1%.", l1: "Sirkuit Penuh", l2: "Hitung Kasus" },
-      en: { tag: "S2 • CREEPING SURGE 10% → 25%", stat: "+17.3 pp", name: "S2 — Matched-Budget Proof", text: "At a false-alert rate slightly stricter than case counting (0.343 vs 0.345/100), C-Strict catches 79.8% vs 62.5%. Full mode reaches 87.1%.", l1: "Full Sirkuit", l2: "Case Count" }
+      num: "79.8",
+      b1: _s2 ? _s2.C_Strict.recall_pct : 79.8,
+      b2: _s2 ? _s2.A.recall_pct : 62.5,
+      freq: 1.4,
+      id: { tag: "S2 • LONJAKAN BERTAHAP (ALARM SETARA)", stat: "+17,3 pp", name: "S2 — Bukti Alarm Setara", text: "Pada beban alarm palsu hampir identik (181 vs 182), C-Ketat mendeteksi 79,8% (957/1.200) dibanding 62,5% (750/1.200) pada hitung kasus dengan median jeda tetap 4 minggu. Mode penuh mencapai 87,1% (484 alarm palsu).", l1: "C-Ketat (181 FA)", l2: "Hitung Kasus (182 FA)" },
+      en: { tag: "S2 • CREEPING SURGE (MATCHED FA)", stat: "+17.3 pp", name: "S2 — Matched-Budget Proof", text: "At nearly identical false alerts (181 vs 182), C-Strict detects 79.8% (957/1,200) vs 62.5% (750/1,200) for counts at the same 4-week median delay. Full mode reaches 87.1% (484 FA).", l1: "C-Strict (181 FA)", l2: "Case Count (182 FA)" }
     },
     {
-      num: "1200", b1: 100, b2: 0.5, freq: 2.3,
-      id: { tag: "S8 • TEMUAN KRITIS SAAT DATA MATI", stat: "100%", name: "S8 — Tanpa Sinyal Tertahan", text: "Seluruh 1.200 sinyal kritis tetap masuk ke daftar tindak lanjut prioritas (0 terlewat) walau kiriman LIS 0%, sembari membuka 4.881 tiket perbaikan data.", l1: "Jalur Pintas", l2: "Saring Naif" },
-      en: { tag: "S8 • SENTINEL DURING BLACKOUT", stat: "100%", name: "S8 — Zero Signal Masking", text: "All 1,200 sentinel findings reach priority clinical review (0 missed) even at 0% feed coverage, while opening 4,881 parallel IT/lab tickets.", l1: "Sirkuit Bypass", l2: "Naive Filter" }
+      num: "1200",
+      b1: _s8 ? _s8.C.recall_pct : 100.0,
+      b2: _s8 ? _s8.C_NoBypass.recall_pct : 0.0,
+      freq: 2.3,
+      id: { tag: "S8 • TEMUAN KRITIS SAAT DATA PUTUS", stat: "100%", name: "S8 — Logika Jalur Pintas", text: "Seluruh 1.200 kejadian sentinel terlabeli tetap diteruskan ke jalur prioritas (0 terlewat) saat aliran rutin mati total, sedangkan penyaring naif dan CUSUM standar mencatat 0,0%. Keandalan komunikasi lapangan tetap perlu uji percontohan.", l1: "Jalur Pintas (C)", l2: "Saring Naif / B" },
+      en: { tag: "S8 • SENTINEL DURING BLACKOUT", stat: "100%", name: "S8 — Bypass Logic Check", text: "All 1,200 pre-tagged sentinel inputs still route to priority review (0 dropped) during a full routine feed blackout, vs 0.0% for naive filtering or standard CUSUM. Field receipt requires pilot testing.", l1: "Sirkuit Bypass (C)", l2: "Naive Filter / B" }
     },
     {
-      num: "89.9", b1: 89.9, b2: 4.3, freq: 1.8,
-      id: { tag: "S4 • GANGGUAN JARINGAN PARSIAL", stat: "89,9%", name: "S4 — Kiriman Tersendat", text: "Saringan mutu naif membuat deteksi anjlok ke 4,3% (52/1.200) karena menahan alarm saat data kurang. Pemisahan dua jalur menjaga deteksi di 89,9%.", l1: "Dua Jalur", l2: "Saring Naif" },
-      en: { tag: "S4 • PARTIAL FEED OUTAGE", stat: "89.9%", name: "S4 — Degraded LIS Feed", text: "A naive quality gate collapses cluster detection to 4.3% (52/1,200). Separating signal from feed health preserves 89.9% detection.", l1: "Dual Track", l2: "Naive Filter" }
+      num: _s4 ? _s4.C.recall_pct.toFixed(1) : "91.1",
+      b1: _s4 ? _s4.C.recall_pct : 91.1,
+      b2: _s4 ? _s4.C_NoBypass.recall_pct : 3.7,
+      freq: 1.8,
+      id: { tag: "S4 • GANGGUAN KIRIMAN PARSIAL (SUBSET FISIK)", stat: "91,1%", name: "S4 — Kiriman Tersendat", text: "Selama 6 minggu gangguan utama, penyaring naif mendeteksi 0,0% (3,7% termasuk +2 minggu pemulihan). Jalur paralel mempertahankan 90,6% selama gangguan (91,1% jendela penuh) sembari membuka 2.318 episode cek mutu.", l1: "Dua Jalur (C)", l2: "Saring Naif (C−Bypass)" },
+      en: { tag: "S4 • PARTIAL FEED OUTAGE (EXACT SUBSET)", stat: "91.1%", name: "S4 — Degraded LIS Feed", text: "During the 6-week primary outage, a naive filter detects 0.0% (3.7% with +2-week tolerance). Parallel tracks preserve 90.6% in-outage (91.1% full window) while opening 2,318 quality episodes.", l1: "Dual Track (C)", l2: "Naive Filter (C−Bypass)" }
     },
     {
-      num: "97.8", b1: 98.7, b2: 39.5, freq: 2.1,
-      id: { tag: "S9 • PANGGIL CADANGAN 45 MENIT", stat: "−97,8%", name: "S9 — Tanggap Sebelum Telat", text: "Memanggil cadangan tepat saat batas 2 jam habis tetap membuat 60,5% tugas terlambat. Panggilan menit ke-45 menekannya ke 1,32% (22 dari 1.666 tugas).", l1: "Tepat Waktu", l2: "Panggil di 2 Jam" },
-      en: { tag: "S9 • 45-MIN BACKUP ESCALATION", stat: "−97.8%", name: "S9 — Proactive Handover", text: "Paging backup right at the 2-hour deadline still leaves 60.5% late. Paging at 45 minutes cuts late acceptance to 1.32% (22 of 1,666 tasks).", l1: "On-Time Ack", l2: "2-Hour Trigger" }
+      num: "97.8",
+      b1: _q9 ? Number((100 - _q9["K3_PraSLA_0.75h"].overdue_ack_gt_2h_pct).toFixed(1)) : 98.7,
+      b2: _q9 ? Number((100 - _q9["K2_BatasSLA_2h"].overdue_ack_gt_2h_pct).toFixed(1)) : 39.5,
+      freq: 2.1,
+      id: { tag: "S9 • PANGGIL CADANGAN MENIT KE-45", stat: "−97,8%", name: "S9 — Pelimpahan Sebelum Tenggat", text: "Memanggil petugas cadangan pada menit ke-45 sejak tugas dibuat (75 menit sebelum tenggat 2 jam) menekan keterlambatan terima dari 60,5% ke 1,32% (22/1.666) dan belum selesai > 4 jam ke 8,5% pada asumsi 60% petugas utama sibuk.", l1: "Terima ≤ 2 Jam (K3)", l2: "Panggil di Jam ke-2 (K2)" },
+      en: { tag: "S9 • MINUTE-45 BACKUP ESCALATION", stat: "−97.8%", name: "S9 — Pre-Deadline Handover", text: "Paging backup at minute 45 from ticket creation (75 min before the 2 h deadline) cuts late acceptance from 60.5% to 1.32% (22/1,666) and unresolved > 4 h to 8.5% under a 60% busy assumption.", l1: "Ack ≤ 2 h (K3)", l2: "Page at 2 h (K2)" }
     },
     {
-      num: "93.0", b1: 93.0, b2: 96.8, freq: 1.15,
-      id: { tag: "S5 • SAMPEL NAIK 2× TANPA WABAH", stat: "−93,0%", name: "S5 — Kebal Lonjakan Sampel", text: "Saat rumah sakit menggandakan skrining kultur darah padahal proporsi bakteri kebal tetap 10%, cara hitung kasus memicu 5.514 alarm palsu; Sirkuit hanya 388.", l1: "Reduksi Alarm", l2: "Mode Ketat" },
-      en: { tag: "S5 • 2× SCREENING VOLUME SURGE", stat: "−93.0%", name: "S5 — Volume Surge Immunity", text: "When blood-culture volume doubles while true resistance stays flat at 10%, case counting fires 5,514 false alerts; Sirkuit cuts that to 388.", l1: "FA Reduction", l2: "Strict Mode" }
+      num: "93.0",
+      b1: _s5 ? Number(((1 - _s5.C.false_alerts / _s5.A.false_alerts) * 100).toFixed(1)) : 93.0,
+      b2: _s5 ? Number(((1 - _s5.C_Strict.false_alerts / _s5.A.false_alerts) * 100).toFixed(1)) : 96.8,
+      freq: 1.15,
+      id: { tag: "S5 • SAMPEL NAIK 2× TANPA KLASTER", stat: "−93,0%", name: "S5 — Tahan Lonjakan Sampel", text: "Ketika jumlah skrining kultur darah berlipat ganda sementara proporsi resistan tetap 10%, hitung kasus memicu 5.514 alarm palsu; CUSUM proporsi hanya 388 (C-Ketat: 175) dengan 5.836 episode cek lonjakan volume.", l1: "Reduksi Alarm (C)", l2: "Reduksi Alarm (C-Ketat)" },
+      en: { tag: "S5 • 2× SCREENING VOLUME SURGE", stat: "−93.0%", name: "S5 — Volume Surge Resilience", text: "When blood-culture volume doubles while true resistance stays flat at 10%, case counting fires 5,514 false alerts; proportion CUSUM cuts that to 388 (C-Strict: 175) plus 5,836 volume-check episodes.", l1: "FA Reduction (C)", l2: "FA Reduction (C-Strict)" }
     },
     {
-      num: "72.6", b1: 72.6, b2: 25.2, freq: 1.65,
-      id: { tag: "S10 • KONTEKS ENDEMIK TINGGI 70%", stat: "72,6%", name: "S10 — Endemik Rumah Sakit", text: "Diuji pada angka dasar tinggi 70% → 85% (mendekati angka 70,8% E. coli kebal seftriakson di Indonesia), Sirkuit menangkap 72,6% klaster dibanding 25,2% pada hitung kasus.", l1: "Sirkuit Penuh", l2: "Hitung Kasus" },
-      en: { tag: "S10 • 70% HIGH-ENDEMIC REGIME", stat: "72.6%", name: "S10 — Indonesian Baseline", text: "Tested at a 70% → 85% baseline (reflecting Indonesia's 70.8% ceftriaxone-resistant E. coli report), Sirkuit catches 72.6% versus 25.2% for counts.", l1: "Full Sirkuit", l2: "Case Count" }
+      num: _s10 ? _s10.C.recall_pct.toFixed(1) : "72.6",
+      b1: _s10 ? _s10.C.recall_pct : 72.6,
+      b2: _s10 ? _s10.A.recall_pct : 25.2,
+      freq: 1.65,
+      id: { tag: "S10 • SIMULASI ENDEMIK TINGGI (70% → 85%)", stat: "72,6%", name: "S10 — Konteks Endemik Tinggi", text: "Terinspirasi laporan surveilans nasional Kemenkes 2026 (70,8% E. coli darah resistan terhadap seftriakson), uji 70% → 85% menunjukkan deteksi 72,6% pada CUSUM proporsi dibanding 25,2% pada hitung kasus.", l1: "CUSUM Proporsi (B/C)", l2: "Hitung Kasus (A)" },
+      en: { tag: "S10 • HIGH-ENDEMIC SIMULATION (70% → 85%)", stat: "72.6%", name: "S10 — High-Endemic Context", text: "Inspired by Indonesia's 2026 national surveillance report (70.8% ceftriaxone-resistant bloodstream E. coli), the 70% → 85% test detects 72.6% via proportion CUSUM vs 25.2% for case counts.", l1: "Proportion CUSUM (B/C)", l2: "Case Count (A)" }
     }
   ];
 
@@ -443,10 +468,11 @@
     document.getElementById("statParity").textContent = `${parityRes.passed}/${parityRes.total}`;
 
     document.getElementById("btnNaive").textContent = curNaive ? tr("lab.naiveOn") : tr("lab.naiveOff");
-    document.getElementById("auditReason").value = tr("aud.defaultReason");
+    document.getElementById("auditReason").placeholder = tr("aud.placeholder");
     document.getElementById("hashActor").value = tr("ft.actorVal");
     document.getElementById("hashNote").value = tr("ft.noteVal");
     if (!ticket) document.getElementById("ticketStatus").textContent = tr("aud.idle");
+    updateAuditButtons();
 
     renderCompInspector();
     renderVhsFan();
@@ -1146,7 +1172,14 @@
   inAlpha.addEventListener("input", renderBodeScope);
   inT.addEventListener("input", renderBodeScope);
 
-  /* Closed-Loop SHA-256 Audit State Machine */
+  /* Closed-Loop SHA-256 Audit State Machine (Strict Sequential FSM) */
+  function updateAuditButtons() {
+    const st = ticket ? ticket.state : null;
+    document.getElementById("actAck").disabled = (st !== "NEW");
+    document.getElementById("actInv").disabled = (st !== "ACKNOWLEDGED");
+    document.getElementById("actV2").disabled = (!ticket || st === "RESOLVED");
+    document.getElementById("actResolve").disabled = (st !== "INVESTIGATING");
+  }
   async function sha256Hex(str) {
     if (window.crypto && window.crypto.subtle) {
       const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
@@ -1162,34 +1195,87 @@
     auditEntries.unshift({ ts, id, st, act, actor, note, h });
     document.getElementById("ticketStatus").textContent = ticket ? `${ticket.id} • V${ticket.version} • ${ticket.state}` : tr("aud.idle");
     document.getElementById("auditLog").innerHTML = auditEntries.map((e) =>
-      `<div><span style="color:#00F5D4">[${e.ts}]</span> <b>${e.id}</b> <span style="color:#FBBF24">${e.act}</span> (${e.actor}) — ${e.note} <span style="color:#64748B">#${e.h}</span></div>`
+      `<div><span style="color:#00F5D4">[${e.ts}]</span> <b>${e.id}</b> <span style="color:${e.act === "BLOCKED_TRANSITION" ? "#F43F5E" : "#FBBF24"}">${e.act}</span> (${e.actor}) — ${e.note} <span style="color:#64748B">#${e.h}</span></div>`
     ).join("");
+    updateAuditButtons();
   }
-  document.getElementById("actCreate").addEventListener("click", () => {
-    ticket = { id: `ALT-${Math.floor(1000 + Math.random() * 9000)}`, version: 1, state: "NEW" };
-    pushAudit("NEW", "ROUTER", lang === "en" ? "Ticket opened; 45-min pre-SLA backup timer armed." : "Tiket dibuka; pengingat cadangan menit ke-45 aktif.");
-  });
-  document.getElementById("actAck").addEventListener("click", () => {
-    if (!ticket) return; ticket.state = "ACKNOWLEDGED";
-    pushAudit("ACKNOWLEDGED", "ATLM_SHIFT", lang === "en" ? "Accepted within 2-hour SLA window." : "Tugas diterima sebelum batas 2 jam.");
-  });
-  document.getElementById("actInv").addEventListener("click", () => {
-    if (!ticket) return; ticket.state = "INVESTIGATING";
-    pushAudit("INVESTIGATING", "TIM_PPI", lang === "en" ? "Ward cluster check & isolate review started." : "Pengecekan ruang rawat & verifikasi isolat dimulai.");
-  });
-  document.getElementById("actV2").addEventListener("click", () => {
-    if (!ticket) return; ticket.version++;
-    pushAudit(`LIS_V${ticket.version}_LINK`, "QUALITY_GATE", lang === "en"
-      ? `Amended report v${ticket.version} linked. Safety rule: active ticket stays open.`
-      : `Revisi laporan v${ticket.version} ditautkan. Aturan aman: tiket TIDAK ditutup otomatis.`);
-  });
-  document.getElementById("actResolve").addEventListener("click", () => {
-    if (!ticket) return;
-    const r = document.getElementById("auditReason").value.trim();
-    if (r.length < 6) return;
-    ticket.state = "RESOLVED";
-    pushAudit("RESOLVED", "MIKROBIOLOG", r);
-  });
+  function attemptTransition(target) {
+    if (target === "NEW") {
+      ticket = { id: `ALT-${Math.floor(1000 + Math.random() * 9000)}`, version: 1, state: "NEW" };
+      document.getElementById("auditReason").value = "";
+      pushAudit("NEW", "ROUTER", lang === "en"
+        ? "Ticket opened; backup escalation armed at minute 45 (75 min before 2 h deadline)."
+        : "Tiket dibuka; pengingat cadangan menit ke-45 aktif (75 mnt sebelum tenggat 2 jam).");
+      return true;
+    }
+    if (!ticket) {
+      pushAudit("BLOCKED_TRANSITION", "FSM_GUARD", lang === "en" ? "No active ticket. Open a NEW ticket first." : "Belum ada tiket aktif. Buat tiket BARU terlebih dahulu.");
+      return false;
+    }
+    if (target === "ACKNOWLEDGED") {
+      if (ticket.state !== "NEW") {
+        pushAudit("BLOCKED_TRANSITION", "FSM_GUARD", lang === "en"
+          ? `Cannot accept from state ${ticket.state}; required state: NEW.`
+          : `Tidak dapat menerima dari status ${ticket.state}; harus dari NEW.`);
+        return false;
+      }
+      ticket.state = "ACKNOWLEDGED";
+      pushAudit("ACKNOWLEDGED", "ATLM_SHIFT", lang === "en" ? "Accepted within 2-hour SLA window." : "Tugas diterima dalam batas waktu 2 jam.");
+      return true;
+    }
+    if (target === "INVESTIGATING") {
+      if (ticket.state !== "ACKNOWLEDGED") {
+        pushAudit("BLOCKED_TRANSITION", "FSM_GUARD", lang === "en"
+          ? `Cannot start investigation from ${ticket.state}; ticket must be ACKNOWLEDGED first.`
+          : `Tidak dapat menyelidiki dari status ${ticket.state}; tiket wajib DITERIMA dahulu.`);
+        return false;
+      }
+      ticket.state = "INVESTIGATING";
+      pushAudit("INVESTIGATING", "TIM_PPI", lang === "en" ? "Ward cluster check & isolate review started." : "Pengecekan ruang rawat & verifikasi isolat dimulai.");
+      return true;
+    }
+    if (target === "LIS_V2") {
+      if (ticket.state === "RESOLVED") {
+        pushAudit("BLOCKED_TRANSITION", "FSM_GUARD", lang === "en" ? "Ticket already RESOLVED." : "Tiket sudah ditutup (RESOLVED).");
+        return false;
+      }
+      ticket.version++;
+      pushAudit(`LIS_V${ticket.version}_LINK`, "QUALITY_GATE", lang === "en"
+        ? `Amended report v${ticket.version} linked. Safety rule: active ticket stays open.`
+        : `Revisi laporan v${ticket.version} ditautkan. Aturan aman: tiket TIDAK ditutup otomatis.`);
+      return true;
+    }
+    if (target === "RESOLVED") {
+      if (ticket.state !== "INVESTIGATING") {
+        pushAudit("BLOCKED_TRANSITION", "FSM_GUARD", lang === "en"
+          ? `Blocked skipping stages: cannot close from ${ticket.state} (must reach INVESTIGATING).`
+          : `Ditolak melompati tahap: tiket berstatus ${ticket.state} wajib melalui ACKNOWLEDGED → INVESTIGATING.`);
+        return false;
+      }
+      const r = document.getElementById("auditReason").value.trim();
+      if (r.length < 10) {
+        pushAudit("BLOCKED_TRANSITION", "FSM_GUARD", lang === "en"
+          ? "Closure rejected: enter a manual written reason (minimum 10 characters)."
+          : "Penutupan ditolak: tulis alasan penyelesaian manual minimal 10 karakter.");
+        document.getElementById("auditReason").focus();
+        return false;
+      }
+      ticket.state = "RESOLVED";
+      pushAudit("RESOLVED", "MIKROBIOLOG", r);
+      return true;
+    }
+    return false;
+  }
+  window.__SIRKUIT_FSM__ = {
+    getState: () => (ticket ? { ...ticket } : null),
+    attempt: attemptTransition
+  };
+
+  document.getElementById("actCreate").addEventListener("click", () => attemptTransition("NEW"));
+  document.getElementById("actAck").addEventListener("click", () => attemptTransition("ACKNOWLEDGED"));
+  document.getElementById("actInv").addEventListener("click", () => attemptTransition("INVESTIGATING"));
+  document.getElementById("actV2").addEventListener("click", () => attemptTransition("LIS_V2"));
+  document.getElementById("actResolve").addEventListener("click", () => attemptTransition("RESOLVED"));
   document.getElementById("actCsv").addEventListener("click", () => {
     const csv = "ts,id,state,action,actor,note,sha256\n" + auditEntries.map((e) => `${e.ts},${e.id},${e.st},${e.act},${e.actor},"${e.note.replace(/"/g, '""')}",${e.h}`).join("\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "sirkuit_audit.csv"; a.click();
@@ -1285,7 +1371,7 @@
         const d = sc.methods[m];
         return !d ? "—" : ev ? `${fmtNum(d.recall_pct, 1)}% (${fmtNum(d.fa_per_100_ww, 2)})` : `${fmtNum(d.fa_per_100_ww, 2)} (${fmtInt(d.false_alerts)})`;
       };
-      return `<tr><td><b>${sNames[k] || k}</b></td><td class="num">${cell("A")}</td><td class="num">${cell("C_NoBypass")}</td><td class="num">${cell("C_Strict")}</td><td class="num" style="color:var(--cyan);font-weight:700">${cell("C")}</td><td class="num">${fmtInt(sc.quality_summary.data_review_ww)}</td></tr>`;
+      return `<tr><td><b>${sNames[k] || k}</b></td><td class="num">${cell("A")}</td><td class="num">${cell("B")}</td><td class="num">${cell("C_NoBypass")}</td><td class="num">${cell("C_Strict")}</td><td class="num" style="color:var(--cyan);font-weight:700">${cell("C")}</td><td class="num">${fmtInt(sc.quality_summary.data_review_ww)} (${fmtInt(sc.quality_summary.unique_quality_episodes)})</td></tr>`;
     }).join("");
 
     const hrUnit = lang === "en" ? "h" : "jam";
@@ -1317,7 +1403,7 @@
   });
 
   /* Boot */
-  pushAudit("READY", "VSI-01", "Paritas Python-JS 11/11 cocok • jembatan baca-saja siap.");
+  pushAudit("READY", "VSI-01", "11/11 vektor uji matematika cocok (Python–JS) • FSM ketat siap.");
   applyTheme(theme);
   applyLanguage(lang);
   applyPreset(curPresetKey);

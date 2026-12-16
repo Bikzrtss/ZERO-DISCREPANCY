@@ -109,31 +109,72 @@ def main():
         page.wait_for_timeout(450)
         page.screenshot(path=str(FIG_DIR / "figL5_3_web_decision_lab.png"), full_page=False)
 
-        # Load Tape -> Verify Dual-Track Sentinel Bypass & Audit FSM v2 Anti-Auto-Closure
+        # Load Tape -> Verify Dual-Track Sentinel Bypass, exact 4,24 Week-2 score, & Strict Sequential Audit FSM
         page.click("#btnLoadTape")
         page.wait_for_timeout(250)
         assert page.locator("#outSignal").inner_text() == "REVIEW_PRIORITAS"
         assert page.locator("#outQuality").inner_text() == "DATA_REVIEW"
 
+        # Verify exact Week-2 paradox preset yields 4,24 (NOT 4,22 slider rounding drift!)
+        page.click("#presetRow button[data-pr='paradox2']")
+        page.wait_for_timeout(150)
+        out_s_w2 = page.locator("#outS").inner_text().strip()
+        assert out_s_w2 == "4,24", f"Expected exact 4,24 on paradox2 preset, got: {out_s_w2}"
+        assert page.locator("#outSignal").inner_text() == "REVIEW_PRIORITAS"
+
+        # Verify Strict Sequential Audit FSM (NEW -> ACKNOWLEDGED -> INVESTIGATING -> RESOLVED + mandatory manual reason)
         page.click("[data-wb='audit']")
         page.wait_for_timeout(150)
         page.click("#actCreate")
         page.wait_for_timeout(90)
+        assert page.locator("#auditReason").input_value() == "", "auditReason must start empty (never pre-filled)!"
+        assert page.locator("#actResolve").is_disabled(), "#actResolve must be disabled in NEW state!"
+        assert page.locator("#actInv").is_disabled(), "#actInv must be disabled in NEW state!"
+        # Programmatic skip attempt NEW -> RESOLVED must be blocked!
+        skip_ok = page.evaluate("window.__SIRKUIT_FSM__.attempt('RESOLVED')")
+        assert skip_ok is False, "FSM allowed skipping NEW -> RESOLVED!"
+        assert page.evaluate("window.__SIRKUIT_FSM__.getState().state") == "NEW"
+
+        # Step 1: NEW -> ACKNOWLEDGED
         page.click("#actAck")
         page.wait_for_timeout(90)
+        assert page.evaluate("window.__SIRKUIT_FSM__.getState().state") == "ACKNOWLEDGED"
+        assert page.locator("#actResolve").is_disabled(), "#actResolve must remain disabled in ACKNOWLEDGED state!"
+
+        # Step 2: ACKNOWLEDGED -> INVESTIGATING + v2 link keeps ticket open
         page.click("#actInv")
         page.wait_for_timeout(90)
         page.click("#actV2")
-        page.wait_for_timeout(130)
+        page.wait_for_timeout(120)
         st_lbl = page.locator("#ticketStatus").inner_text().upper()
         assert "INVESTIGATING" in st_lbl and "V2" in st_lbl, f"Unexpected FSM state: {st_lbl}"
+
+        # Empty reason closure must be rejected!
+        page.click("#actResolve")
+        page.wait_for_timeout(90)
+        assert page.evaluate("window.__SIRKUIT_FSM__.getState().state") == "INVESTIGATING", "Empty reason closure was not blocked!"
+
+        # Manual reason (>= 10 chars) -> RESOLVED succeeds!
+        page.fill("#auditReason", "Investigasi bangsal selesai; klaster terkonfirmasi dan PPI diaktifkan.")
         page.click("#actResolve")
         page.wait_for_timeout(130)
         assert "RESOLVED" in page.locator("#ticketStatus").inner_text().upper()
 
+        # Verify Showcase Cards & Evidence Table exact synced numbers (zero discrepancy!)
+        bench_txt = page.locator("#benchTable").inner_text()
+        assert "1,90 (1.184)" in bench_txt, "Missing exact S7 C-Ketat 1,90 (1.184) in #benchTable!"
+        assert "0,84 (522)" in bench_txt, "Missing exact S7 C-Bypass 0,84 (522) in #benchTable!"
+        assert "91,1%" in bench_txt and "3,7%" in bench_txt, "Missing exact fixed S4 91,1% / 3,7% in #benchTable!"
+        assert "79,8%" in bench_txt and "62,5%" in bench_txt, "Missing exact S2 79,8% / 62,5% in #benchTable!"
+        s8_card = page.locator("#arcRow .mcard[data-si='1']").inner_text()
+        assert "0,0%" in s8_card and "0,5%" not in s8_card, f"S8 card mismatch: {s8_card}"
+        s2_card = page.locator("#arcRow .mcard[data-si='0']").inner_text()
+        assert "79,8%" in s2_card and "62,5%" in s2_card, f"S2 matched-FA card mismatch: {s2_card}"
+
         # SHOT 4: In-CRT Bode Oscilloscope (-13,98 dB) & Raw vs Smoothed Backlog Waveforms
         page.click("[data-wb='bode']")
-        page.wait_for_timeout(350)
+        page.evaluate("document.getElementById('crt').scrollIntoView({block: 'start', behavior: 'instant'})")
+        page.wait_for_timeout(450)
         assert "13,98" in page.locator("#bodeReadout").inner_text()
         page.screenshot(path=str(FIG_DIR / "figL5_4_web_bode_scope.png"), full_page=False)
 

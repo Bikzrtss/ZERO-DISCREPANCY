@@ -1,5 +1,8 @@
 @startuml SirkuitResistansi_Sequence_Parallel
 !theme plain
+skinparam monochrome true
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Times New Roman"
 title Diagram Sekuens UML 2.5 — Penanganan Sinyal Klaster & Gangguan Kiriman Secara Paralel
 
 participant "LIS / SIMRS\n(Read-Only)" as LIS
@@ -16,7 +19,7 @@ QG -> ENG : Kirim (n_t, x_t, q_t, cov_t=0.50, lag_t=30j, sentinel)
 par Jalur I: Sinyal Epidemiologis & Non-Masking Sentinel Bypass
   ENG -> CL : Trigger REVIEW_PRIORITAS (S_t >= h ATAU sentinel=TRUE)
   CL -> PPI : Notifikasi Tiket #ALT (status=NEW, SLA ack <= 2 jam)
-  alt Primer tidak merespons <= 0,75 jam (Pra-SLA Proaktif)
+  alt Belum diterima pada menit ke-45 sejak tugas dibuat (75 mnt sebelum tenggat 2 jam)
     CL -> PPI : Eskalasi ke Petugas Cadangan + Overlay OVERDUE jika > 2 jam
   end
   PPI -> CL : Konfirmasi (ACKNOWLEDGED) -> Investigasi (INVESTIGATING)

@@ -2,5 +2,9 @@ __pycache__/
 *.pyc
 .DS_Store
 .vercel/
+.vercel
 *.tmp
-output/_opt_img/
+*.docx
+*.pdf
+output/
+tools/build_essay_and_md.py

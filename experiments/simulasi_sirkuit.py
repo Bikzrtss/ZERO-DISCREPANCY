@@ -407,6 +407,7 @@ def evaluate_scenario(
     cal,
     vol_ratio_test=None,
     x_test_raw_dup=None,
+    primary_windows=None,
 ):
     """
     Evaluasi serentak A, B, C, C_Strict, C_NoBypass (dan opsional A_NoDedup / B_NoDedup)
@@ -437,8 +438,11 @@ def evaluate_scenario(
     seed_rec = {m: np.zeros(N_SEEDS) for m in methods}
     seed_fa100 = {m: np.zeros(N_SEEDS) for m in methods}
     ev_hit_vec = {m: [] for m in methods}
+    ev_hit_primary = {m: [] for m in methods}
     delays = {m: [] for m in methods}
     tot_fa = {m: 0 for m in methods}
+    tot_fa_flagged = {m: 0 for m in methods}
+    tot_fa_unflagged = {m: 0 for m in methods}
     tot_free_ww = 0
     tot_tp_alerts = {m: 0 for m in methods}
     tot_all_alerts = {m: 0 for m in methods}
@@ -448,6 +452,7 @@ def evaluate_scenario(
     c_limited_only = 0
     c_dual_parallel = 0
     c_data_review_ww = int(data_review_test.sum())
+    c_unique_quality_episodes = 0
     c_gate_pass_ww = int(G_test.sum())
     sentinel_total = int(sentinel_test.sum())
     sentinel_caught = {"C": 0, "C_NoBypass": 0, "A": 0}
@@ -495,28 +500,39 @@ def evaluate_scenario(
                     h_B,
                 )
 
-            # Hitung status paralel C
+            # Hitung status paralel C & episode mutu unik (minggu berurutan digabung = 1 episode)
             c_al = al["C"]
             dr_w = data_review_test[s, w]
             c_dual_parallel += int(np.sum(c_al & dr_w))
             c_limited_only += int(np.sum((~c_al) & (~g_w)))
+            c_unique_quality_episodes += int(np.sum(dr_w & np.concatenate(([True], ~dr_w[:-1]))))
 
             if sent_w.any():
                 sentinel_caught["C"] += int(np.sum(c_al & sent_w))
                 sentinel_caught["C_NoBypass"] += int(np.sum(al["C_NoBypass"] & sent_w))
                 sentinel_caught["A"] += int(np.sum(al["A"] & sent_w))
 
+            in_prim = np.zeros(W_TEST, dtype=bool)
+            if primary_windows is not None and int(primary_windows[s, w, 0]) >= 0:
+                p0_w, p1_w = int(primary_windows[s, w, 0]), int(primary_windows[s, w, 1])
+                in_prim[p0_w : p1_w + 1] = True
+
             for m in methods:
                 am = al[m]
-                fa_cnt = int(np.sum(am & free_mask))
+                fa_mask = am & free_mask
+                fa_cnt = int(np.sum(fa_mask))
                 s_fa[m] += fa_cnt
                 tot_fa[m] += fa_cnt
+                tot_fa_flagged[m] += int(np.sum(fa_mask & dr_w))
+                tot_fa_unflagged[m] += int(np.sum(fa_mask & (~dr_w)))
                 tot_all_alerts[m] += int(am.sum())
 
                 if t0 >= 0:
                     ev_idxs = np.where(am & in_ev)[0]
                     hit = len(ev_idxs) > 0
                     ev_hit_vec[m].append(hit)
+                    if primary_windows is not None:
+                        ev_hit_primary[m].append(bool(np.any(am & in_prim)))
                     if hit:
                         s_hits[m] += 1
                         tot_tp_alerts[m] += int(len(ev_idxs))
@@ -533,6 +549,9 @@ def evaluate_scenario(
         fa_mean, fa_lo, fa_hi = bootstrap_ci_mean(seed_fa100[m], rng_boot)
         entry = {
             "false_alerts": int(tot_fa[m]),
+            "fa_with_quality_flag": int(tot_fa_flagged[m]),
+            "fa_without_quality_flag": int(tot_fa_unflagged[m]),
+            "fa_flagged_pct": round(100.0 * tot_fa_flagged[m] / max(1, tot_fa[m]), 2) if tot_fa[m] > 0 else 0.0,
             "free_ward_weeks": int(tot_free_ww),
             "fa_per_100_ww": round(100.0 * tot_fa[m] / max(1, tot_free_ww), 4),
             "fa_per_100_ci95": [round(fa_lo, 4), round(fa_hi, 4)],
@@ -560,6 +579,10 @@ def evaluate_scenario(
                     "iqr_delay_detected_w": iqr_d,
                 }
             )
+            if primary_windows is not None:
+                p_hits = int(sum(ev_hit_primary[m]))
+                entry["events_detected_primary_window"] = p_hits
+                entry["recall_primary_window_pct"] = round(100.0 * p_hits / total_events, 2)
         res_methods[m] = entry
 
     comparisons = {}
@@ -592,6 +615,7 @@ def evaluate_scenario(
             "coverage_routine_pct": round(100.0 * c_gate_pass_ww / ww_total, 2),
             "data_review_ww": c_data_review_ww,
             "data_review_per_100_ww": round(100.0 * c_data_review_ww / ww_total, 2),
+            "unique_quality_episodes": int(c_unique_quality_episodes),
             "limited_evidence_only_ww": int(c_limited_only),
             "dual_parallel_ww": int(c_dual_parallel),
             "sentinel_total": sentinel_total,
@@ -833,17 +857,30 @@ def main():
     x_obs_s4[:, :, 18:20] = 0
     cov_s4[:, :, 18:20] = 0.0
     lag_s4[:, :, 18:20] = 48.0
-    # 4 minggu parsial 50%
-    n_obs_s4[:, :, 20:24] = rng.binomial(n_true_s4[:, :, 20:24], 0.50)
-    # x_obs secara hypergeometric / binomial proporsional dari n_obs
-    p_emp = np.divide(x_true_s4[:, :, 20:24], np.maximum(1, n_true_s4[:, :, 20:24]))
-    x_obs_s4[:, :, 20:24] = rng.binomial(n_obs_s4[:, :, 20:24], np.clip(p_emp, 0.0, 1.0))
+    # 4 minggu parsial 50% — pencuplikan tanpa pengembalian dari rekaman asal (0 <= x_obs <= x_true, 0 <= n_obs <= n_true)
+    x_obs_s4[:, :, 20:24] = rng.binomial(x_true_s4[:, :, 20:24], 0.50)
+    nonres_obs_s4 = rng.binomial(n_true_s4[:, :, 20:24] - x_true_s4[:, :, 20:24], 0.50)
+    n_obs_s4[:, :, 20:24] = x_obs_s4[:, :, 20:24] + nonres_obs_s4
+    s4_subset_violations = int(np.sum((x_obs_s4 > x_true_s4) | (n_obs_s4 > n_true_s4) | ((n_obs_s4 - x_obs_s4) > (n_true_s4 - x_true_s4))))
+    assert s4_subset_violations == 0, f"S4 physical subset violation: {s4_subset_violations}"
     cov_s4[:, :, 20:24] = 0.50
     lag_s4[:, :, 20:24] = 30.0
+    ev_s4_primary = np.tile(np.array([18, 23]), (N_SEEDS, N_WARDS, 1))
     ev_s4 = np.tile(np.array([18, 25]), (N_SEEDS, N_WARDS, 1))
     scenarios["S4_Gangguan_Kiriman"] = evaluate_scenario(
-        "S4_Gangguan_Kiriman", n_obs_s4, x_obs_s4, ones_q, cov_s4, lag_s4, no_sent, ev_s4, cal_std, vol_ratio_test=n_obs_s4 / 30.0
+        "S4_Gangguan_Kiriman",
+        n_obs_s4,
+        x_obs_s4,
+        ones_q,
+        cov_s4,
+        lag_s4,
+        no_sent,
+        ev_s4,
+        cal_std,
+        vol_ratio_test=n_obs_s4 / 30.0,
+        primary_windows=ev_s4_primary,
     )
+    scenarios["S4_Gangguan_Kiriman"]["physical_subset_violations"] = s4_subset_violations
 
     # S5: Volume kultur naik 2x (lam=60) tanpa perubahan proporsi p=0.10
     rng = np.random.default_rng(SEED_BASE + 15)
@@ -1005,7 +1042,7 @@ def main():
     capex_no_srv = 26.4    # juta Rp (24 jt + 10% kontingensi)
     opex_mo = 1.2          # juta Rp / bulan
     for wage_k in (75, 100, 125):
-        for net_hrs in (5, 12, 15, 20, 30):
+        for net_hrs in (10, 12, 15, 20, 25, 30, 40):
             val_mo = (net_hrs * wage_k) / 1000.0
             net_mo = val_mo - opex_mo
             net_yr = 12.0 * net_mo
@@ -1069,6 +1106,15 @@ def main():
         h = hashlib.sha256(fpath.read_bytes()).hexdigest()
         manifest[fpath.name] = {"bytes": fpath.stat().st_size, "sha256": h}
     (OUT_DIR / "MANIFEST_SHA256.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+
+    # Sinkronkan otomatis assets/benchmark_data.js agar website 100% cocok dengan results.json
+    web_js = OUT_DIR.parent / "assets" / "benchmark_data.js"
+    web_payload = {
+        "results": summary,
+        "parity_vectors": unit_tests["parity_vectors"],
+        "manifest": manifest,
+    }
+    web_js.write_text("window.SIRKUIT_DATA = " + json.dumps(web_payload, separators=(",", ":")) + ";\n", encoding="utf-8")
 
     # Cetak ringkasan eksekutif
     print("\n=== HASIL UTAMA SIMULASI (300 SEEDS x 4 BANGSAL = 62.400 MINGGU-BANGSAL) ===")

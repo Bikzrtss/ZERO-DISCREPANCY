@@ -1,11 +1,15 @@
 @startuml SirkuitResistansi_State_Machine
 !theme plain
+skinparam monochrome true
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Times New Roman"
+!theme plain
 title Mesin Status (State Machine) UML 2.5 — Siklus Tindak Lanjut Tertutup SIRKUIT RESISTANSI
 
 [*] --> NEW : S_t >= h ATAU Sentinel SOP
 
 state "Jalur Tindak Lanjut Klinis-Epidemiologis" as MainTrack {
-  NEW --> ACKNOWLEDGED : Petugas berwenang terima\n(Eskalasi Pra-SLA pada t = 0,75 jam)
+  NEW --> ACKNOWLEDGED : Petugas berwenang terima\n(Panggil cadangan pada menit ke-45 sejak tugas dibuat)
   ACKNOWLEDGED --> INVESTIGATING : Verifikasi ATLM/Mikrobiolog\n& mulai telaah PPI/PPRA
   INVESTIGATING --> RESOLVED : Aksi SOP selesai +\nringkasan temuan dicatat
   INVESTIGATING --> DISMISSED_WITH_REASON : Artefak / bukan klaster +\nalasan wajib & identitas petugas

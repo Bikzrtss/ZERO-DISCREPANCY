@@ -1,10 +1,11 @@
 @startuml SirkuitResistansi_Activity_Swimlane
 !theme plain
+skinparam monochrome true
 skinparam backgroundColor #FFFFFF
 skinparam defaultFontName "Times New Roman"
-skinparam ActivityBorderColor #1B365D
-skinparam ActivityBackgroundColor #F4F7FA
-skinparam SwimlaneBorderColor #334155
+skinparam ActivityBorderColor #000000
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam SwimlaneBorderColor #000000
 
 title Diagram Aktivitas UML 2.5 — Kontrak Keputusan Ortogonal Dua Jalur SIRKUIT RESISTANSI
 
@@ -39,7 +40,7 @@ end fork
 
 |ATLM, Mikrobiolog, PPI & PPRA|
 if (Tiket REVIEW_PRIORITAS Terbuka?) then (Ya)
-  :Pra-SLA Eskalasi Proaktif (0,75 jam)\nKonfirmasi Penerimaan (ACKNOWLEDGED);
+  :Eskalasi Menit ke-45 (75 mnt sebelum tenggat 2 jam)\nKonfirmasi Penerimaan (ACKNOWLEDGED);
   :Investigasi Mikrobiologi & Epidemiologi\n(INVESTIGATING -> PPI / PPRA);
   :Catat Disposisi Beralasan\n(RESOLVED / DISMISSED_WITH_REASON);
 endif

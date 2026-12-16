@@ -1,0 +1,10 @@
+# Prevent any essay manuscript, docx, pdf, or internal build scripts from ever being deployed to Vercel
+# (Compliance with JTLM National Competition 2027 General Requirement No. 13)
+output/
+tools/
+*.docx
+*.pdf
+*.md
+.git/
+__pycache__/
+*.pyc

@@ -227,7 +227,7 @@
               <div class="sliders">
                 <div class="sl"><label>nₜ <b class="tnum" id="v_n">30</b></label><input id="in_n" type="range" min="0" max="80" value="30"></div>
                 <div class="sl"><label>xₜ <b class="tnum" id="v_x">6</b></label><input id="in_x" type="range" min="0" max="80" value="6"></div>
-                <div class="sl"><label>Sₜ₋₁ <b class="tnum" id="v_sprev">2,00</b></label><input id="in_sprev" type="range" min="0" max="6" step="0.05" value="2.00"></div>
+                <div class="sl"><label>Sₜ₋₁ <b class="tnum" id="v_sprev">2,00</b></label><input id="in_sprev" type="range" min="0" max="6" step="0.01" value="2.00"></div>
                 <div class="sl"><label>h <b class="tnum" id="v_h">4,00</b></label><input id="in_h" type="range" min="1.5" max="7.0" step="0.1" value="4.0"></div>
                 <div class="sl"><label>cₜ <b class="tnum" id="v_cov">100%</b></label><input id="in_cov" type="range" min="0" max="100" value="100"></div>
                 <div class="sl"><label>τ90 <b class="tnum" id="v_lag">4 j</b></label><input id="in_lag" type="range" min="0" max="48" value="4"></div>
@@ -284,7 +284,7 @@
             </div>
             <span class="tnum audit-status" id="ticketStatus">IDLE</span>
           </div>
-          <input class="audit-reason" id="auditReason" type="text" aria-label="Alasan disposisi">
+          <input class="audit-reason" id="auditReason" type="text" value="" placeholder="Wajib ketik alasan disposisi minimal 10 karakter sebelum menyelesaikan tiket..." aria-label="Alasan disposisi">
           <div class="audit-log tnum" id="auditLog"></div>
         </div>
       </div>
@@ -354,10 +354,11 @@
             <thead><tr>
               <th data-i18n="ev.c0">Skenario</th>
               <th class="num" data-i18n="ev.c1">A • hitung kasus</th>
+              <th class="num" data-i18n="ev.c1b">B • CUSUM standar</th>
               <th class="num" data-i18n="ev.c2">C tanpa jalur pintas</th>
               <th class="num" data-i18n="ev.c3">C ketat • alarm setara</th>
               <th class="num" data-i18n="ev.c4">C • SIRKUIT penuh</th>
-              <th class="num" data-i18n="ev.c5">Tiket mutu</th>
+              <th class="num" data-i18n="ev.c5">Minggu mutu (episode)</th>
             </tr></thead>
             <tbody></tbody>
           </table>
@@ -373,7 +374,7 @@
               <th data-i18n="ev.q0">Kebijakan</th>
               <th class="num" data-i18n="ev.q1">Panggil cadangan</th>
               <th class="num" data-i18n="ev.q2">Telat terima &gt; 2 jam</th>
-              <th class="num" data-i18n="ev.q3">Belum ditangani &gt; 4 jam</th>
+              <th class="num" data-i18n="ev.q3">Belum diselesaikan &gt; 4 jam</th>
               <th class="num" data-i18n="ev.q4">Median terima</th>
               <th class="num" data-i18n="ev.q5">Panggilan terlalu dini</th>
             </tr></thead>

@@ -889,6 +889,11 @@ html[data-theme="light"] .telemetry canvas.pulse {
   border-color: var(--cyan);
   font-weight: 700;
 }
+.chip:disabled {
+  opacity: 0.34;
+  cursor: not-allowed;
+  pointer-events: none;
+}
 .chip-warn { border-color: var(--coral); color: var(--coral); }
 .slider-wrap {
   display: flex;

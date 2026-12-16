@@ -71,6 +71,10 @@ def main():
     if abs(t03["expected"]["L_t"] - exact_L) > 1e-5:
         errors.append("Paradox L_t mismatch")
 
+    # 7. Verifikasi invarian fisik S4 (0 observasi parsial dengan x_obs > x_true)
+    if res["scenarios"]["S4_Gangguan_Kiriman"].get("physical_subset_violations", -1) != 0:
+        errors.append("S4 physical subset violation check failed")
+
     if errors:
         print("[INDEPENDENT AUDIT FAILED]")
         for e in errors:
